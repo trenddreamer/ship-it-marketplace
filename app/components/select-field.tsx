@@ -1,3 +1,5 @@
+import { Field } from "./field";
+
 interface SelectFieldProps {
   label: string;
   name: string;
@@ -22,36 +24,25 @@ export function SelectField({
   autoComplete,
   errors,
 }: SelectFieldProps) {
-  const errorId = `${name}-errors`;
   return (
-    <div>
-      <label htmlFor={name} className="block font-medium">
-        {label}
-      </label>
-      <select
-        id={name}
-        name={name}
-        required
-        autoComplete={autoComplete}
-        defaultValue={defaultValue ?? ""}
-        aria-invalid={errors?.length ? true : undefined}
-        aria-describedby={errors?.length ? errorId : undefined}
-        className="mt-1 block h-[42px] w-full rounded border border-line-strong bg-raised px-3 py-2"
-      >
-        <option value="" disabled>
-          {placeholder}
-        </option>
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {option}
+    <Field label={label} name={name} errors={errors}>
+      {(control) => (
+        <select
+          autoComplete={autoComplete}
+          defaultValue={defaultValue ?? ""}
+          {...control}
+          className={`${control.className} h-[42px] bg-raised`}
+        >
+          <option value="" disabled>
+            {placeholder}
           </option>
-        ))}
-      </select>
-      {errors?.length ? (
-        <p id={errorId} className="mt-1 text-sm text-danger">
-          {errors.join(" ")}
-        </p>
-      ) : null}
-    </div>
+          {options.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
   );
 }
