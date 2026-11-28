@@ -5,7 +5,7 @@ description: Run the Marketplace on a fresh, seeded database, use a feature in a
 
 # Verify a Marketplace feature in a real browser
 
-Five steps, in order: **Launch**, **Doctor**, **Drive**, **Evidence**, **Cleanup**. Then follow the file in [features/](./features/) for the feature you are verifying.
+Five steps: **Launch** and **Doctor** once; then, for each feature you verify, **Drive** and **Evidence** by its file in [features/](./features/), which holds the steps and the screenshots to take; **Cleanup** last.
 
 Every command and selector here comes from the repo: `package.json`, `e2e/run.ts`, `playwright.config.ts`, `app/db/seed.ts`, `e2e/helpers.ts` and the journey (`e2e/journey.test.ts`, steps in `e2e/journey/`). When they disagree with this skill, they win: fix the skill.
 
@@ -34,7 +34,11 @@ PORT=$PORT
 URL=http://127.0.0.1:$PORT
 DATABASE_PATH=$DATABASE_PATH
 SERVER_PGID=$(cat $RUN/server.pgid)
-S=$(basename $RUN)                       # verify-XXXXXX: prefix for agent-browser sessions
+SESSION_PREFIX=$(basename $RUN)          # verify-XXXXXX: every agent-browser session this run opens starts with it
+EOF
+cat >> $RUN/env <<'EOF'
+# ref 'link "Add a Product"': the snapshot ref of the first element whose line has that text, in session $B.
+ref() { $B snapshot -i | grep -F "$1" | head -1 | grep -o 'ref=e[0-9]*' | cut -d= -f2; }
 EOF
 echo "RUN=$RUN"; curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:$PORT/
 ```
@@ -42,8 +46,6 @@ echo "RUN=$RUN"; curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:$PORT
 **Ready** when `curl http://127.0.0.1:$PORT/` answers `200` and `$RUN/server.log` has the line `[react-router-serve] http://localhost:<PORT> (http://127.0.0.1:<PORT>)`. The `... is not set: using the local default` warnings in the log are expected.
 
 `setsid` puts the server (npm, its shell and node) in its own process group, so Cleanup can stop exactly that group. Don't use `$!` for it: `setsid` may fork, and then `$!` is a process that has already exited.
-
-Alternative, faster to start but it reloads the page once on first load: `DATABASE_PATH=... npx react-router dev --port $PORT --strictPort --host 127.0.0.1`. If you use it, open each page, reload it, then drive.
 
 ## Doctor
 
@@ -69,10 +71,10 @@ An unusable environment looks like:
 
 ## Drive
 
-Use one `agent-browser` session per Account, named from `$S` (`--session $S-admin`, `$S-vendor`, `$S-customer`), so cookies never mix and Cleanup closes only yours. Set a tall viewport first:
+Use one `agent-browser` session per Account, named from `$SESSION_PREFIX` (`--session $SESSION_PREFIX-admin`, `-vendor`, `-customer`, `-signup`), so cookies never mix and Cleanup closes only yours. Set a tall viewport first:
 
 ```bash
-source $RUN/env; B="agent-browser --session $S-admin"
+source $RUN/env; B="agent-browser --session $SESSION_PREFIX-admin"
 $B set viewport 1280 1600
 ```
 
@@ -102,10 +104,9 @@ What works with `agent-browser` 0.27, and what doesn't:
 
 - **Buttons**: `find role button click --name "<accessible name>" --exact`. Without `--exact`, "Subscribe" also matches "Subscribe to ...".
 - **Text fields, checkboxes and radios**: `find label "<label>" fill <text>` / `find label "<label>" check --exact`. `find role checkbox ... --name` reports "Element not found".
-- **Links and the search box**: `find role link --name ...` and `find role searchbox --name ...` report "Element not found". Use a snapshot ref instead:
+- **Links and the search box**: `find role link --name ...` and `find role searchbox --name ...` report "Element not found". Use a snapshot ref instead, with the `ref` function `$RUN/env` defines:
 
   ```bash
-  ref() { $B snapshot -i | grep -F "$1" | head -1 | grep -o 'ref=e[0-9]*' | cut -d= -f2; }
   $B click @$(ref 'link "Subscribe to Beef boerewors"')
   ```
 
@@ -115,14 +116,14 @@ What works with `agent-browser` 0.27, and what doesn't:
 - `/sign-in` has a header link and a form button both named "Sign in": click the button, as above.
 - Prices read as `R 210,00` (a non-breaking space, a comma for cents). Match on the Product name or on `210,00`, never the whole string.
 - Wait for the expected result, not a fixed time: `$B wait --text "<expected text>"` fails after 30 s if it never appears.
-- See what's on the page: `$B snapshot -i -c` (interactive elements with refs), `$B get text main`, `$B get url`.
+- See what's on the page: `$B snapshot -i -c` (interactive elements with refs; it leaves out plain text), `$B get text main`, `$B get url`.
 
 Approving, subscribing and marking shipped change the database. Each feature file assumes a fresh seed; on a used database, check its starting state first, or launch again with a new `$RUN`.
 
 ## Evidence
 
 - Screenshots go in `/tmp/evidence/` as PNGs: `mkdir -p /tmp/evidence`, then `$B screenshot --full /tmp/evidence/<name>.png`.
-- Name them `<feature>.png` after the feature file, for the expected result (e.g. `vendor-mark-shipped.png`), and `<feature>-before.png` for the state before the action when that shows the change. When the change is to the UI, take `before.png` and `after.png` the same way.
+- Name them `<feature>.png` after the feature file, for the expected result (e.g. `vendor-mark-shipped.png`), and `<feature>-before.png` for the state before the action when that shows the change. When whoever asked for the evidence names the files (`after.png`, say), use their names instead.
 - Take the screenshot after `wait --text` has seen the expected result, so the picture shows it.
 - Look at each screenshot (open the PNG) before citing it: a sign-in page or an empty list is not evidence.
 - Keep, in the PR's Evidence section or your report: the Doctor output, the `curl` status and body of any job you ran, and the `get url` / `get text` lines that show the expected result. Reference each screenshot by its absolute path, e.g. `![after](/tmp/evidence/vendor-mark-shipped.png)`.
@@ -134,7 +135,8 @@ Stop only what this run started:
 
 ```bash
 source $RUN/env
-for who in admin vendor customer signup; do agent-browser --session $S-$who close 2>/dev/null; done
+# every session whose name starts with this run's prefix, whatever the feature files named them
+for s in $(agent-browser session list | grep -o "$SESSION_PREFIX-[^ ]*"); do agent-browser --session $s close; done
 kill -- -$SERVER_PGID                                  # the server's process group, nothing else
 sleep 1; ss -ltnH "sport = :$PORT" | wc -l            # 0: nothing listens on the port any more
 rm -rf $RUN

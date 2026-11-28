@@ -12,10 +12,10 @@ A fresh seed. Not signed in (a new `agent-browser` session).
 
 ## Actions and selectors
 
-For each Account, in its own session (`$S-admin`, `$S-vendor`, `$S-customer`):
+For each Account, in its own session (`$SESSION_PREFIX-admin`, `$SESSION_PREFIX-vendor`, `$SESSION_PREFIX-customer`):
 
 ```bash
-source $RUN/env; B="agent-browser --session $S-admin"
+source $RUN/env; B="agent-browser --session $SESSION_PREFIX-admin"
 $B set viewport 1280 1600
 $B open $URL/sign-in
 $B find label Email fill admin@ship-it.test

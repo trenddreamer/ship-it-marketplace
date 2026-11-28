@@ -13,8 +13,7 @@ A fresh seed. Signed in as the approved Vendor `coffee@ship-it.test` / `vendor-p
 ## Actions and selectors
 
 ```bash
-source $RUN/env; B="agent-browser --session $S-vendor"
-ref() { $B snapshot -i | grep -F "$1" | head -1 | grep -o 'ref=e[0-9]*' | cut -d= -f2; }
+source $RUN/env; B="agent-browser --session $SESSION_PREFIX-vendor"
 $B open $URL/vendor
 $B click @$(ref 'link "Add a Product"')            # or: $B open $URL/vendor/products/new
 $B wait --text "Price per Delivery (R)"

@@ -15,7 +15,7 @@ A fresh seed. Not signed in. An email no Account has yet (the journey's: `naledi
 Vendor:
 
 ```bash
-source $RUN/env; B="agent-browser --session $S-signup"
+source $RUN/env; B="agent-browser --session $SESSION_PREFIX-signup"
 $B set viewport 1280 1600
 $B open $URL/sign-up/vendor
 $B find label Email fill lindiwe@rooibos.test

@@ -13,8 +13,7 @@ A fresh seed. Signed in as the Customer `customer@ship-it.test` / `customer-pass
 ## Actions and selectors
 
 ```bash
-source $RUN/env; B="agent-browser --session $S-customer"
-ref() { $B snapshot -i | grep -F "$1" | head -1 | grep -o 'ref=e[0-9]*' | cut -d= -f2; }
+source $RUN/env; B="agent-browser --session $SESSION_PREFIX-customer"
 $B open $URL/
 $B fill @$(ref 'searchbox "Search"') boerewors; $B press Enter   # or: $B open "$URL/?q=boerewors"
 $B wait 1000; $B get url                                          # ...?q=boerewors
