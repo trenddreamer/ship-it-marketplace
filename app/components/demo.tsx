@@ -11,7 +11,7 @@ export function SignUpsOff({ title, message }: { title: string; message: string 
       </p>
       <Link
         to="/sign-in"
-        className="mt-6 inline-flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-on-primary no-underline"
+        className="mt-6 inline-flex min-h-12 items-center rounded-full bg-primary px-5 text-[15px] font-bold text-on-primary no-underline"
       >
         Sign in
       </Link>
@@ -34,11 +34,11 @@ export function DemoAccounts({ accounts }: { accounts: DemoAccount[] }) {
         {accounts.map(({ label, email, password }) => (
           <li key={email} className="text-sm">
             <span className="font-semibold">{label}</span>
-            <dl className="mt-0.5 grid grid-cols-[auto_1fr] gap-x-2">
-              <dt>Email</dt>
-              <dd className="break-all font-mono">{email}</dd>
-              <dt>Password</dt>
-              <dd className="font-mono">{password}</dd>
+            <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-2">
+              <dt className="text-muted">Email</dt>
+              <dd className="break-all">{email}</dd>
+              <dt className="text-muted">Password</dt>
+              <dd>{password}</dd>
             </dl>
           </li>
         ))}
