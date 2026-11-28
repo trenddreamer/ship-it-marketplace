@@ -1,5 +1,5 @@
 // Journey steps (see e2e/journey.test.ts, which runs them in order):
-// Someone signed in tells the Factory about the page they're on.
+// Someone signed in gives Feedback about the page they're on.
 import { expect, test } from "@playwright/test";
 import { newCustomer, signIn, signOut } from "../helpers";
 
