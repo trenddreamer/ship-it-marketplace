@@ -28,7 +28,8 @@ npm run build                            # relaunching on this same commit: skip
 # setsid: the server gets its own process group, whose id its shell writes to $RUN/server.pgid.
 PORT=$PORT HOST=127.0.0.1 ACCEPT_JOB_TODAY=true \
   setsid sh -c 'echo $$ > "$0"; exec npm run start' $RUN/server.pgid > $RUN/server.log 2>&1 < /dev/null &
-for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:$PORT/ && break; sleep 1; done
+# Ready is our server's own log line, not just a 200: another process can take the port between the pick and the bind.
+for i in $(seq 60); do grep -qF "[react-router-serve] http://localhost:$PORT " $RUN/server.log && break; grep -q EADDRINUSE $RUN/server.log && break; sleep 1; done
 cat > $RUN/env <<EOF
 RUN=$RUN
 PORT=$PORT
@@ -59,10 +60,10 @@ sign_in() {
   $B get url
 }
 EOF
-echo "RUN=$RUN"; curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:$PORT/
+echo "RUN=$RUN"; grep -E 'react-router-serve|EADDRINUSE' $RUN/server.log; curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:$PORT/
 ```
 
-**Ready** when `curl http://127.0.0.1:$PORT/` answers `200` and `$RUN/server.log` has the line `[react-router-serve] http://localhost:<PORT> (http://127.0.0.1:<PORT>)`. The `... is not set: using the local default` warnings in the log are expected.
+**Ready** when `$RUN/server.log` has the line `[react-router-serve] http://localhost:<PORT> (http://127.0.0.1:<PORT>)` and `curl http://127.0.0.1:$PORT/` answers `200`. A 200 alone proves nothing: it may be another process on the port. The `... is not set: using the local default` warnings in the log are expected.
 
 `setsid` puts the server (npm, its shell and node) in its own process group, so Cleanup can stop exactly that group. Don't use `$!` for it: `setsid` may fork, and then `$!` is a process that has already exited. For the same reason the shell may print `[1]+ Done ... setsid sh -c ...` straight away: that is the fork exiting, not the server. Trust the Ready check.
 
@@ -84,7 +85,7 @@ An unusable environment looks like:
 
 - `npm run db:seed` throws `... already has rows in ...`: the database isn't fresh. Make a new `$RUN`; never `db:reset` a path you didn't create.
 - The server log has `EADDRINUSE`, or the listener's process group isn't ours: something else owns the port. Pick another port and start again.
-- `curl` never answers 200 within a minute: read `$RUN/server.log`. A missing `build/` means `npm run build` didn't run or failed.
+- No `[react-router-serve]` line within a minute: read `$RUN/server.log`. A missing `build/` means `npm run build` didn't run or failed.
 - The home page has no Vendor headings (`Cape Town Coffee Roasters`, `Durban Spice Co.`, `Karoo Free-Range Farm`): the seed didn't run against this `DATABASE_PATH`.
 - `agent-browser` fails to launch Chrome: run `agent-browser doctor`, or `agent-browser install`.
 
