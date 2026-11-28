@@ -1,14 +1,7 @@
 import { Form } from "react-router";
-import type { CollectionDay } from "~/db/schema";
 import { FormError, TextField } from "~/components/text-field";
+import type { CollectionPoint } from "~/modules/vendors";
 import { collectionDayLabel, collectionDayOptions } from "~/modules/vendors/client";
-
-interface ShownCollectionPoint {
-  id: number;
-  name: string;
-  place: string;
-  day: CollectionDay;
-}
 
 /** What the Vendor page's action says back after a change to how it hands over. */
 export interface HandoverFeedback {
@@ -30,7 +23,7 @@ export function VendorHandover({
   feedback,
 }: {
   delivers: boolean;
-  collectionPoints: ShownCollectionPoint[];
+  collectionPoints: CollectionPoint[];
   feedback?: HandoverFeedback;
 }) {
   return (
