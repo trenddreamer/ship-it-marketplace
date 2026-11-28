@@ -20,7 +20,7 @@ $B screenshot --full /tmp/evidence/admin-approve-vendor-before.png
 $B find role button click --name "Approve Joburg Craft Bakery" --exact
 # Wait for the button to go: "No Vendors are awaiting approval." shows only when it was the last one.
 $B wait --fn "!document.querySelector('[aria-label=\"Approve Joburg Craft Bakery\"]')"
-$B snapshot -c | grep -A6 'Vendors awaiting approval'
+$B get text main | grep -A2 'Vendors awaiting approval'   # "No Vendors are awaiting approval." (a snapshot leaves that text out)
 $B screenshot --full /tmp/evidence/admin-approve-vendor.png
 $B open $URL/
 $B wait --text "Sourdough loaf"

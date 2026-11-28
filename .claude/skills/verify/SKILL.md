@@ -57,7 +57,7 @@ tr '\0' '\n' < /proc/$LISTENER/environ | grep -E '^(DATABASE_PATH|PORT)='   # th
 sqlite3 $DATABASE_PATH "select email from accounts order by id"   # the seeded Accounts
 ```
 
-Healthy: the two numbers match, `DATABASE_PATH` is `$RUN/marketplace.db`, and the query lists `customer@ship-it.test`, the five `@ship-it.test` Vendors and `admin@ship-it.test`. Without `sqlite3`, signing in as `customer@ship-it.test` (Drive) checks the seed instead.
+Healthy: the two numbers match, `DATABASE_PATH` is `$RUN/marketplace.db`, and the query lists seven Accounts: `customer@ship-it.test`, four `@ship-it.test` Vendors, `admin@ship-it.test`, then `bakery@ship-it.test` (the seed creates the Admin before the pending Vendor). Without `sqlite3`, signing in as `customer@ship-it.test` (Drive) checks the seed instead.
 
 An unusable environment looks like:
 

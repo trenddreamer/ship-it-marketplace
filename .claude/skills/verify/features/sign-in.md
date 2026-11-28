@@ -35,7 +35,7 @@ $B screenshot --full /tmp/evidence/sign-in-admin.png
 
 - Admin: URL ends `/admin`; heading level 1 "Admin"; header links "Admin" and "Inbox (1 unread)"; region "Vendors awaiting approval" lists "Joburg Craft Bakery".
 - Vendor (`coffee@`): URL ends `/vendor`; heading level 1 "Cape Town Coffee Roasters"; text starting "Approved: Customers can see your business"; link "Add a Product".
-- Customer: URL ends `/` ; heading level 1 "Marketplace"; header links "Subscriptions", "Charges" and "Inbox".
+- Customer: URL ends `/`; heading level 1 "Marketplace"; header links "Subscriptions", "Charges" and "Inbox".
 - Signed in, every header has the button "Account menu" and no "Sign in" link.
 
 Screenshots: `sign-in-admin.png`, `sign-in-vendor.png`, `sign-in-customer.png`.
@@ -43,6 +43,6 @@ Screenshots: `sign-in-admin.png`, `sign-in-vendor.png`, `sign-in-customer.png`.
 ## How it fails
 
 - A wrong password: the URL stays `/sign-in` and an alert reads "Wrong email or password." (it never says which was wrong). Check the table above.
-- No seed data: the same "Wrong email or password." for every Account except the Admin, which the app creates on start-up. Run Doctor.
+- No seed data: the same "Wrong email or password." for every Account except the Admin, which the Marketplace creates from configuration when it starts (`ensureFirstAdmin`). Run Doctor.
 - Clicked the header link "Sign in" instead of the form's button: the page reloads, still on `/sign-in`, with the fields empty. Use `find role button ... --exact`.
 - Server down: `open` fails with a connection error (`ERR_CONNECTION_REFUSED`). Check `$RUN/server.log`, then Launch again.
