@@ -1,5 +1,5 @@
 // Journey steps (see e2e/journey.test.ts, which runs them in order):
-// Someone signed in tells the Factory about the page they're on.
+// Someone signed in gives Feedback about the page they're on.
 import { expect, test } from "@playwright/test";
 import { newCustomer, signIn, signOut } from "../helpers";
 
@@ -15,7 +15,7 @@ export function feedbackSteps() {
       .getByLabel("What's wrong, or what could be better?")
       .fill("The Subscriptions page could show the next Delivery's date.");
     await dialog.getByRole("button", { name: "Send Feedback" }).click();
-    await expect(dialog.getByRole("status")).toHaveText("Thanks, the Factory is looking at it.");
+    await expect(dialog.getByRole("status")).toHaveText("Thanks, we're looking at it.");
     // Sending never left the page.
     await expect(page).toHaveURL(/\/subscriptions$/);
     await page.keyboard.press("Escape");

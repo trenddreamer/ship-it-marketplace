@@ -23,7 +23,7 @@ export type FeedbackResult =
   { kind: "sent"; issueUrl?: string } | { kind: "invalid"; reason: string } | { kind: "failed" };
 
 /**
- * Sends Feedback to the Factory through the tracker, then records who gave
+ * Sends Feedback to the Home repo through the tracker, then records who gave
  * it and when. The text, trimmed, must be 10–2,000 characters. When it isn't,
  * or the tracker fails, nothing is recorded; a tracker's error is logged, not
  * retried. Once the issue is open the Feedback counts as sent: if recording

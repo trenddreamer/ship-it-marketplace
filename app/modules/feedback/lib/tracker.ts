@@ -1,4 +1,7 @@
-/** An issue for the Factory: what a Tracker opens for one piece of Feedback. */
+/**
+ * What a Tracker opens for one piece of Feedback: a Ticket in the Home repo,
+ * when the Feedback App is configured.
+ */
 export type TrackerIssue = { title: string; body: string; labels: string[] };
 
 /**

@@ -1,4 +1,6 @@
-# ship-it
+# ship-it-marketplace
+
+The Marketplace, where people find Vendors and subscribe to what they sell. Its terms are in [GLOSSARY.md](./GLOSSARY.md).
 
 Modules are deep modules: see [app/modules/README.md](./app/modules/README.md) before adding or importing one, and follow [CODING_STANDARDS.md](./CODING_STANDARDS.md). Run `npm run check` before committing.
 
@@ -13,15 +15,15 @@ React Router (framework mode) on Node 22, with Drizzle over SQLite and Vitest. R
 - `npm run db:migrate`, then `npm run db:seed`: set up the database in `data/` (override with `DATABASE_PATH`). The seed only fills an empty database; `npm run db:reset` rebuilds it from scratch.
 - Import from `app/` with `~/`, e.g. `~/modules/vendors`.
 
-## Enrolled repos
+## The Home repo
 
-Enrolling a repo, rotating the Factory's secrets, or an Enrolled repo's caller workflow or CI: follow [docs/enrolment/README.md](./docs/enrolment/README.md), which holds the steps, the lean-CI rules and `scripts/set-factory-secrets.sh`.
+This repo's Tickets, and the agents that work on it, live in the Home repo, `trenddreamer/ship-it`, not here. The label `repo:marketplace` routes a Ticket to this repo. See [docs/agents/home-repo.md](./docs/agents/home-repo.md).
 
 ## Agent skills
 
 ### Issue tracker
 
-Issues are tracked in GitHub Issues for trenddreamer/ship-it (via `gh`). See `docs/agents/issue-tracker.md`.
+Tickets are GitHub issues in the Home repo, trenddreamer/ship-it, labelled `repo:marketplace` (via `gh`). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

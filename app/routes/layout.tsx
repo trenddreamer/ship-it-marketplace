@@ -152,7 +152,7 @@ function Feedback() {
         </div>
         {result?.kind === "sent" ? (
           <p role="status" className="mt-3">
-            Thanks, the Factory is looking at it.
+            Thanks, we're looking at it.
             {result.issueUrl && (
               <>
                 {" "}

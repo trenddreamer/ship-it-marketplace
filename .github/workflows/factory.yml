@@ -1,37 +1,22 @@
-name: Factory
-
-# The Marketplace's caller workflow (ADR-0003). Every Enrolled repo has one
-# like it: a few lines that call the shared Factory workflows in the Home
-# repo at `main`, with the repo's Contract as their inputs. The Factory's
-# logic lives there, not here.
+# How the Home repo's agents work on this repo. The Home repo,
+# trenddreamer/ship-it, starts this workflow by this file name, on `main`,
+# when a Ticket labelled `repo:marketplace` is to be explored, built or
+# reviewed, and each job hands its task to the agents' shared workflows
+# there. Nothing in this repo starts it. See docs/agents/home-repo.md.
 #
-# The Marketplace is still in ship-it, so this file sits in the Home repo, but
-# it calls the shared workflows by their full `trenddreamer/ship-it/...@main`
-# path, the way any other Enrolled repo does, so the run takes the cross-repo
-# path. It moves to the Marketplace's own repo with the Marketplace.
-#
-# WHAT STARTS IT
-#   Only the Home repo's routing job, .github/workflows/agent-route.yml, with
-#   `workflow_dispatch`: a task and the Tickets it is for. Nothing in this
-#   repo starts the Factory.
-#
-#     explore     `tickets`, a batch of Tickets routed to this repo.
-#     implement   `ticket`, the one Ticket to build.
-#     review      `ticket`, and `pr`, the pull request here to review. With
-#                 no `pr`, review finds the Ticket's open pull request.
-#     decompose   `spec`, a spec to cut into a queue of tickets, written into
-#                 the Home repo.
-#     build       `spec`, and `ticket`, the queue's frontier ticket to build.
-#
-# THE CONTRACT
-#   install   how to install the repo, from a fresh checkout.
-#   seed      how to set up and seed its database.
+# Each job tells the agents how to work on this repo. Keep these the same
+# as the commands in CLAUDE.md:
+#   install   installs it from a fresh checkout. The runner is ubuntu-latest
+#             with Node 22 already set up.
+#   seed      sets up and seeds its database.
 #   check     the checks a change must pass.
 #
 # SECRETS
-#   Passed one by one, never inherited, so a shared workflow gets exactly
-#   these and none of the repo's others:
-#   CLAUDE_CODE_OAUTH_TOKEN, FACTORY_APP_ID, FACTORY_APP_PRIVATE_KEY.
+#   Set from the Home repo, with its scripts/set-factory-secrets.sh. Passed
+#   one by one, never inherited, so the agents get these three and none of
+#   this repo's other secrets.
+
+name: Factory
 
 on:
   workflow_dispatch:

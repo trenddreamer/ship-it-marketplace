@@ -1,6 +1,6 @@
 // Entry point (server only): Feedback. A signed-in Account gives Feedback in
-// their own words; it goes to the Factory as a public issue through a
-// Tracker, and the Marketplace records only who gave it and when.
+// their own words; it becomes a Ticket, a public issue in the Home repo,
+// through a Tracker, and the Marketplace records only who gave it and when.
 // `feedbackTracker` is the Tracker configuration asks for: with the Feedback
 // App's credentials it opens a real GitHub issue as the App, and without them
 // it only writes the issue to the server console, as `loggingTracker` does.

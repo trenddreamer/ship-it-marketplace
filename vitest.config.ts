@@ -10,7 +10,7 @@ export default defineConfig({
   // `~/` is app/, from the paths in tsconfig.json.
   resolve: { tsconfigPaths: true },
   test: {
-    include: ["app/**/*.test.{ts,tsx}", ".sandcastle/**/*.test.ts"],
+    include: ["app/**/*.test.{ts,tsx}"],
     environment: "node",
   },
 });
