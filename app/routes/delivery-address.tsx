@@ -61,7 +61,7 @@ export default function DeliveryAddressPage({ loaderData, actionData }: Route.Co
         All your Subscriptions are delivered here.
       </p>
       {needsTown ? (
-        <p className="mt-4 rounded border border-line-strong p-3">
+        <p className="mt-4 rounded border border-warning-line bg-warning-soft p-3">
           {subscribing ? "Before you subscribe, choose" : "Choose"} the Town you live in. Vendors
           deliver by Town.
         </p>
