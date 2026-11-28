@@ -2,9 +2,10 @@ import { Link } from "react-router";
 import type { DemoAccount } from "~/modules/demo";
 
 /** What a sign-up page shows instead of its form in demo mode. */
-export function SignUpsOff({ message }: { message: string }) {
+export function SignUpsOff({ title, message }: { title: string; message: string }) {
   return (
-    <>
+    <main className="mx-auto max-w-md p-8">
+      <h1 className="text-3xl font-semibold">{title}</h1>
       <p role="status" className="mt-6 rounded border border-warning-line bg-warning-soft p-4">
         {message}
       </p>
@@ -14,7 +15,7 @@ export function SignUpsOff({ message }: { message: string }) {
       >
         Sign in
       </Link>
-    </>
+    </main>
   );
 }
 

@@ -24,29 +24,21 @@ export async function action({ request }: Route.ActionArgs) {
   if (demo.signUpsOff) return data({ signUpsOff: demo.signUpsOff, fieldErrors: undefined }, 403);
   const parsed = vendorSignUpSchema.safeParse(Object.fromEntries(await request.formData()));
   if (!parsed.success) {
-    return data({ signUpsOff: null, fieldErrors: z.flattenError(parsed.error).fieldErrors }, 400);
+    return data({ fieldErrors: z.flattenError(parsed.error).fieldErrors }, 400);
   }
   const result = await signUpVendor(db, parsed.data);
   if (!result.ok) {
-    return data(
-      { signUpsOff: null, fieldErrors: { email: ["That email already has an Account."] } },
-      400,
-    );
+    return data({ fieldErrors: { email: ["That email already has an Account."] } }, 400);
   }
   return startSession(result.account);
 }
 
 export default function SignUpVendor({ loaderData, actionData }: Route.ComponentProps) {
-  const signUpsOff = actionData?.signUpsOff ?? loaderData.signUpsOff;
   const errors: Partial<Record<"email" | "password" | "businessName" | "description", string[]>> =
     actionData?.fieldErrors ?? {};
-  if (signUpsOff) {
-    return (
-      <main className="mx-auto max-w-md p-8">
-        <h1 className="text-3xl font-semibold">Sign up as a Vendor</h1>
-        <SignUpsOff message={signUpsOff} />
-      </main>
-    );
+  // In demo mode the loader always says so, even after a refused post.
+  if (loaderData.signUpsOff) {
+    return <SignUpsOff title="Sign up as a Vendor" message={loaderData.signUpsOff} />;
   }
   return (
     <main className="mx-auto max-w-md p-8">
