@@ -1,12 +1,5 @@
-import type { CollectionDay } from "~/db/schema";
+import type { CollectionPoint } from "~/modules/vendors";
 import { collectionDayLabel } from "~/modules/vendors/client";
-
-interface ShownCollectionPoint {
-  id: number;
-  name: string;
-  place: string;
-  day: CollectionDay;
-}
 
 /**
  * How a Vendor hands over Deliveries, for its card on the home page: a short
@@ -20,7 +13,7 @@ export function HandoverSummary({
 }: {
   vendorName: string;
   delivers: boolean;
-  collectionPoints: ShownCollectionPoint[];
+  collectionPoints: CollectionPoint[];
 }) {
   const count = collectionPoints.length;
   const ways = [
