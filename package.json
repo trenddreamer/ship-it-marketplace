@@ -1,12 +1,12 @@
 {
-  "name": "ship-it",
+  "name": "ship-it-marketplace",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22.22"
   },
   "scripts": {
-    "typecheck": "react-router typegen && tsc --noEmit && tsc -p .sandcastle/agent-workflows --noEmit && tsc -p e2e --noEmit",
+    "typecheck": "react-router typegen && tsc --noEmit && tsc -p e2e --noEmit",
     "test": "vitest run",
     "lint": "oxlint --deny-warnings",
     "lint:boundaries": "depcruise app",
@@ -22,11 +22,9 @@
     "db:seed": "tsx app/db/seed.ts",
     "db:reset": "tsx app/db/reset.ts && npm run db:migrate && npm run db:seed",
     "test:mutation": "stryker run",
-    "test:mutation:scripts": "stryker run stryker.scripts.config.mjs",
     "test:journey": "npm run build && tsx e2e/run.ts"
   },
   "devDependencies": {
-    "@ai-hero/sandcastle": "^0.14.0",
     "@playwright/test": "^1.65.1",
     "@react-router/dev": "^8.5.2",
     "@stryker-mutator/core": "^10.1.1",

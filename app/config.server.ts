@@ -14,7 +14,7 @@
 //   production deployment (VERCEL_ENV=production) never.
 // - FEEDBACK_APP_ID, FEEDBACK_APP_PRIVATE_KEY, FEEDBACK_APP_INSTALLATION_ID:
 //   the Feedback App's ID, private key (PEM; on one line, write `\n` for its
-//   line breaks) and the ID of its installation on the Home repo (ADR-0004).
+//   line breaks) and the ID of its installation on the Home repo.
 //   When all three are set, each piece of Feedback mints a short-lived
 //   installation token and opens a real GitHub issue as the App, labelled
 //   `agent:explore`, `feedback` and FEEDBACK_REPO_LABEL. When none is set, it
