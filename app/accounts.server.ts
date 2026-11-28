@@ -22,4 +22,6 @@ import { config } from "./config.server";
 export const { currentAccount, requireAccount, requireActingVendor, startSession, endSession } =
   createAccountSessions(db, { secret: config.sessionSecret, secure: config.sessionCookieSecure });
 
-await ensureFirstAdmin(db, config.firstAdmin);
+/** Settles once the first Admin exists: for code that checks it at start-up. */
+export const firstAdminReady = ensureFirstAdmin(db, config.firstAdmin);
+await firstAdminReady;

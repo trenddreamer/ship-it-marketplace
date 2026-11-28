@@ -1,7 +1,13 @@
 // Helpers and fixtures for the journey (e2e/journey.test.ts): the demo
 // Accounts, and the steps a person repeats through the browser. Browser only:
-// never import from `app/`.
+// never import from `app/`, but for the demo Accounts, which are plain data.
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import {
+  defaultAdmin,
+  demoCustomer,
+  demoVendorPassword,
+  demoVendors,
+} from "../app/modules/demo/accounts";
 
 /** The card of a Vendor on the home page. */
 export function vendorCard(page: Page, name: string) {
@@ -15,12 +21,12 @@ export function vendorCard(page: Page, name: string) {
  * first Admin, with the local defaults from app/config.server.ts.
  */
 export const demo = {
-  admin: { email: "admin@ship-it.test", password: "admin-password" },
-  customer: { email: "customer@ship-it.test", password: "customer-password" },
+  admin: defaultAdmin,
+  customer: demoCustomer,
   // Approved in the seed; sells the espresso the seeded Customer subscribes to.
-  coffeeVendor: { email: "coffee@ship-it.test", password: "vendor-password" },
+  coffeeVendor: { email: demoVendors.coffee.email, password: demoVendorPassword },
   // Pending in the seed; the Admin rejects it in the journey.
-  rejectedVendor: { email: "bakery@ship-it.test", password: "vendor-password" },
+  rejectedVendor: { email: demoVendors.bakery.email, password: demoVendorPassword },
 };
 
 /** The Vendor who signs up in the journey: pending, until the Admin approves it. */

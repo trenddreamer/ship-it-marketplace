@@ -5,9 +5,11 @@ import { AccountMenu } from "~/components/account-menu";
 import { InboxIcon, linkIcons } from "~/components/nav-icons";
 import { ThemeToggle } from "~/components/theme-toggle";
 import { db } from "~/db/client.server";
+import { demo } from "~/demo.server";
 import { landingPath } from "~/modules/accounts/server";
 import { feedbackTextLength } from "~/modules/feedback";
 import { headerNav } from "~/modules/navigation";
+import { demoBanner as demoBannerText } from "~/modules/demo";
 import { countUnread } from "~/modules/notifications";
 import type { Route } from "./+types/layout";
 import type { action as feedbackAction } from "./feedback";
@@ -15,10 +17,12 @@ import type { action as feedbackAction } from "./feedback";
 // The layout every page sits in: a header with the Account's own links, their
 // Inbox with its unread badge, an account menu and the theme icon, and, for a
 // signed-in Account, the Feedback button. The header fits a 320px phone.
+// In demo mode, a banner above the header says so on every page.
 // Add things every signed-in page shows to this loader.
 export async function loader({ request }: Route.LoaderArgs) {
   const account = await currentAccount(request);
   return {
+    demoBanner: demo.on ? demoBannerText : null,
     account: account && {
       email: account.email,
       kind: account.kind,
@@ -44,7 +48,7 @@ const iconOnly = (state: { isActive: boolean }) =>
   `relative flex rounded-full p-2 hover:bg-line ${shaded(state)}`;
 
 export default function Layout({ loaderData }: Route.ComponentProps) {
-  const { account } = loaderData;
+  const { account, demoBanner } = loaderData;
   // Opening the Inbox marks everything in it read, but this loader runs
   // alongside the Inbox's, so it may have counted first. On the Inbox,
   // nothing is unread.
@@ -52,6 +56,14 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
   const nav = account && headerNav({ ...account, unread: inInbox ? 0 : account.unread });
   return (
     <>
+      {demoBanner && (
+        <p
+          role="note"
+          className="border-b border-warning-line bg-warning-soft px-3 py-2 text-center text-sm text-ink sm:px-8"
+        >
+          {demoBanner}
+        </p>
+      )}
       <header className="border-b border-line">
         <nav className="mx-auto flex h-14 max-w-3xl items-center gap-0.5 px-3 sm:gap-1 sm:px-8">
           <Link to="/" className="mr-auto font-semibold tracking-tight sm:text-lg">

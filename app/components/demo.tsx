@@ -1,0 +1,47 @@
+import { Link } from "react-router";
+import type { DemoAccount } from "~/modules/demo";
+
+/** What a sign-up page shows instead of its form in demo mode. */
+export function SignUpsOff({ message }: { message: string }) {
+  return (
+    <>
+      <p role="status" className="mt-6 rounded border border-warning-line bg-warning-soft p-4">
+        {message}
+      </p>
+      <Link
+        to="/sign-in"
+        className="mt-6 inline-flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-on-primary no-underline"
+      >
+        Sign in
+      </Link>
+    </>
+  );
+}
+
+/** The demo Accounts and their passwords, under the sign-in form in demo mode. */
+export function DemoAccounts({ accounts }: { accounts: DemoAccount[] }) {
+  return (
+    <section
+      aria-labelledby="demo-accounts-heading"
+      className="mt-8 rounded border border-warning-line bg-warning-soft p-4"
+    >
+      <h2 id="demo-accounts-heading" className="font-semibold">
+        Demo Accounts
+      </h2>
+      <p className="mt-1 text-sm">Sign in with one of these to try the Marketplace.</p>
+      <ul className="mt-3 space-y-3">
+        {accounts.map(({ label, email, password }) => (
+          <li key={email} className="text-sm">
+            <span className="font-semibold">{label}</span>
+            <dl className="mt-0.5 grid grid-cols-[auto_1fr] gap-x-2">
+              <dt>Email</dt>
+              <dd className="break-all font-mono">{email}</dd>
+              <dt>Password</dt>
+              <dd className="font-mono">{password}</dd>
+            </dl>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

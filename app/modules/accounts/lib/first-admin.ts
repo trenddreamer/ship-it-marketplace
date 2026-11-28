@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { accounts } from "~/db/schema";
 import type { MarketplaceDatabase } from "~/db/database";
 import { accountRowByEmail } from "./account";
-import { hashPassword } from "./password";
+import { hashPassword, passwordMatches } from "./password";
 
 /** The first Admin's email and password, from configuration. */
 export interface FirstAdmin {
@@ -39,4 +39,23 @@ export async function ensureFirstAdmin(
     })
     .run();
   return "created";
+}
+
+/**
+ * Whether any Admin's stored password is `password`. Checks the hash in the
+ * database, not configuration: the first Admin's password is hashed once,
+ * when it is created, and configuring another one later changes nothing.
+ */
+export async function adminPasswordIs(
+  database: MarketplaceDatabase,
+  password: string,
+): Promise<boolean> {
+  const admins = await database
+    .select({ passwordHash: accounts.passwordHash })
+    .from(accounts)
+    .where(eq(accounts.kind, "admin"));
+  for (const { passwordHash } of admins) {
+    if (await passwordMatches(password, passwordHash)) return true;
+  }
+  return false;
 }

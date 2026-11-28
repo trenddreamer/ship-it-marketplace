@@ -1,4 +1,5 @@
 import {
+  data,
   isRouteErrorResponse,
   Links,
   Meta,
@@ -8,10 +9,19 @@ import {
 } from "react-router";
 
 import { useThemeChoice } from "~/components/theme-toggle";
+import { demo } from "~/demo.server";
 import { pageTheme } from "~/modules/theme/client";
 import { themeChoiceFromRequest } from "~/modules/theme/server";
 import type { Route } from "./+types/root";
 import "./app.css";
+
+// A demo that isn't set up (app/demo.server.ts) refuses every request with a
+// 503, before any loader or action runs, so nobody can sign in to it either.
+export const middleware: Route.MiddlewareFunction[] = [
+  () => {
+    if (demo.problem) throw data(demo.problem, 503);
+  },
+];
 
 // The theme the visitor picked, so the server renders the page in it and a
 // dark page never flashes light. The header's theme icon reads it too.

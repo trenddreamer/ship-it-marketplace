@@ -1,10 +1,13 @@
 import { data, Form, Link, redirect } from "react-router";
 import { z } from "zod";
 import { currentAccount, startSession } from "~/accounts.server";
+import { SignUpsOff } from "~/components/demo";
 import { TextField } from "~/components/text-field";
 import { db } from "~/db/client.server";
+import { demo } from "~/demo.server";
 import { customerSignUpSchema, signUpCustomer } from "~/modules/accounts";
 import { landingPath } from "~/modules/accounts/server";
+import { signUpsOffMessage } from "~/modules/demo";
 import type { Route } from "./+types/sign-up";
 
 export function meta(_: Route.MetaArgs) {
@@ -14,23 +17,37 @@ export function meta(_: Route.MetaArgs) {
 export async function loader({ request }: Route.LoaderArgs) {
   const account = await currentAccount(request);
   if (account) throw redirect(landingPath(account));
-  return null;
+  return { signUpsOff: demo.on ? signUpsOffMessage : null };
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  // In demo mode nobody signs up, even by posting here directly.
+  if (demo.on) return data({ signUpsOff: signUpsOffMessage, fieldErrors: undefined }, 403);
   const parsed = customerSignUpSchema.safeParse(Object.fromEntries(await request.formData()));
   if (!parsed.success) {
-    return data({ fieldErrors: z.flattenError(parsed.error).fieldErrors }, 400);
+    return data({ signUpsOff: null, fieldErrors: z.flattenError(parsed.error).fieldErrors }, 400);
   }
   const result = await signUpCustomer(db, parsed.data);
   if (!result.ok) {
-    return data({ fieldErrors: { email: ["That email already has an Account."] } }, 400);
+    return data(
+      { signUpsOff: null, fieldErrors: { email: ["That email already has an Account."] } },
+      400,
+    );
   }
   return startSession(result.account);
 }
 
-export default function SignUp({ actionData }: Route.ComponentProps) {
+export default function SignUp({ loaderData, actionData }: Route.ComponentProps) {
+  const signUpsOff = actionData?.signUpsOff ?? loaderData.signUpsOff;
   const errors: { email?: string[]; password?: string[] } = actionData?.fieldErrors ?? {};
+  if (signUpsOff) {
+    return (
+      <main className="mx-auto max-w-md p-8">
+        <h1 className="text-3xl font-semibold">Sign up as a Customer</h1>
+        <SignUpsOff message={signUpsOff} />
+      </main>
+    );
+  }
   return (
     <main className="mx-auto max-w-md p-8">
       <h1 className="text-3xl font-semibold">Sign up as a Customer</h1>

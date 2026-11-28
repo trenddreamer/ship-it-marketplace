@@ -4,6 +4,11 @@
 //
 // - SESSION_SECRET: signs the session cookie.
 // - SESSION_COOKIE_SECURE: "true" to send the session cookie over HTTPS only.
+// - DEMO_MODE: "true" runs the Marketplace as a clearly marked demo: a banner
+//   on every page, sign-ups off, and the demo Accounts listed on the sign-in
+//   page (see app/demo.server.ts). Off by default. With it on, every page
+//   returns a 503 while the stored Admin password is still the default:
+//   reset the database and seed it again with ADMIN_PASSWORD set.
 // - ADMIN_EMAIL, ADMIN_PASSWORD: the first Admin, created when the app starts
 //   and no Admin exists (see app/accounts.server.ts). Nobody signs up as one.
 // - CRON_SECRET: callers of the daily job's route send it as
@@ -25,10 +30,12 @@
 // - FEEDBACK_REPO_LABEL: the `repo:` label that routes Feedback to this repo.
 //   Defaults to `repo:marketplace`.
 
+import { defaultAdmin } from "~/modules/demo/accounts";
+
 const defaults = {
   SESSION_SECRET: "ship-it-local-session-secret",
-  ADMIN_EMAIL: "admin@ship-it.test",
-  ADMIN_PASSWORD: "admin-password",
+  ADMIN_EMAIL: defaultAdmin.email,
+  ADMIN_PASSWORD: defaultAdmin.password,
   CRON_SECRET: "ship-it-local-cron-secret",
 } as const;
 
@@ -44,6 +51,7 @@ function setting(name: keyof typeof defaults): string {
 export const config = {
   sessionSecret: setting("SESSION_SECRET"),
   sessionCookieSecure: process.env.SESSION_COOKIE_SECURE === "true",
+  demoMode: process.env.DEMO_MODE === "true",
   firstAdmin: {
     email: setting("ADMIN_EMAIL").trim().toLowerCase(),
     password: setting("ADMIN_PASSWORD"),

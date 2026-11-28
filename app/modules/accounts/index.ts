@@ -9,7 +9,7 @@ export {
   setDeliveryAddress,
   type DeliveryAddress,
 } from "./lib/delivery-address";
-export { ensureFirstAdmin, type FirstAdmin } from "./lib/first-admin";
+export { adminPasswordIs, ensureFirstAdmin, type FirstAdmin } from "./lib/first-admin";
 export {
   customerSignUpSchema,
   signInSchema,

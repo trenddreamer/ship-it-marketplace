@@ -9,13 +9,15 @@
 //
 // Add seed data here as tables are added to schema.ts.
 //
-// Demo Accounts, one of every kind (the journey test signs in with these):
+// Demo Accounts, one of every kind (the journey test signs in with these,
+// and the sign-in page lists them in demo mode). Their emails and passwords
+// are in app/modules/demo/accounts.ts:
 //
-// - Admin: the first Admin from configuration, by default
-//   admin@ship-it.test / admin-password (see app/config.server.ts).
-// - Customer: customer@ship-it.test / customer-password, with a Delivery
-//   Address and three Subscriptions (`demoSubscriptions`).
-// - Vendors: each seeded Vendor's `email` below / vendor-password.
+// - Admin: the first Admin from configuration, by default `defaultAdmin`
+//   (see app/config.server.ts).
+// - Customer: `demoCustomer`, with a Delivery Address and three
+//   Subscriptions (`demoSubscriptions`).
+// - Vendors: each of `demoVendors`, with `demoVendorPassword`.
 import { eq, sql } from "drizzle-orm";
 import { config } from "~/config.server";
 import {
@@ -31,6 +33,7 @@ import { subscribe } from "~/modules/subscriptions";
 import { today } from "~/today.server";
 import { databaseLocation, db, type DB } from "./client.server";
 import { decideVendor } from "~/modules/vendors";
+import { demoCustomer, demoVendorPassword, demoVendors } from "~/modules/demo/accounts";
 import {
   accounts,
   notifications,
@@ -38,8 +41,6 @@ import {
   type VendorApprovalStatus,
 } from "./schema";
 
-const demoCustomer = { email: "customer@ship-it.test", password: "customer-password" };
-const demoVendorPassword = "vendor-password";
 const demoCustomerAddress = {
   street: "27 Kloof Street",
   suburb: "Gardens",
@@ -54,7 +55,7 @@ const demoSubscriptions: { productName: string; deliverySchedule: DeliverySchedu
 ];
 
 interface SeedVendor {
-  /** The email of the Vendor's demo Account. */
+  /** The email of the Vendor's demo Account; it and `approvalStatus` come from `demoVendors`. */
   email: string;
   name: string;
   description: string;
@@ -65,10 +66,9 @@ interface SeedVendor {
 
 const seedVendors: SeedVendor[] = [
   {
-    email: "karoo@ship-it.test",
+    ...demoVendors.karoo,
     name: "Karoo Free-Range Farm",
     description: "Pasture-raised eggs and meat from a family farm outside Graaff-Reinet.",
-    approvalStatus: "approved",
     products: [
       {
         name: "Free-range eggs (30)",
@@ -91,10 +91,9 @@ const seedVendors: SeedVendor[] = [
     ],
   },
   {
-    email: "coffee@ship-it.test",
+    ...demoVendors.coffee,
     name: "Cape Town Coffee Roasters",
     description: "Speciality coffee roasted weekly in Woodstock.",
-    approvalStatus: "approved",
     products: [
       {
         name: "House espresso blend (500 g)",
@@ -111,17 +110,15 @@ const seedVendors: SeedVendor[] = [
     ],
   },
   {
-    email: "spice@ship-it.test",
+    ...demoVendors.spice,
     name: "Durban Spice Co.",
     description: "Hand-blended masalas and spices from Durban's Grey Street.",
-    approvalStatus: "approved",
     products: [],
   },
   {
-    email: "bakery@ship-it.test",
+    ...demoVendors.bakery,
     name: "Joburg Craft Bakery",
     description: "Sourdough and pastries from Maboneng, baked overnight.",
-    approvalStatus: "pending",
     products: [
       {
         name: "Sourdough loaf",
@@ -132,10 +129,9 @@ const seedVendors: SeedVendor[] = [
     ],
   },
   {
-    email: "honey@ship-it.test",
+    ...demoVendors.honey,
     name: "Garden Route Honey",
     description: "Raw fynbos honey from hives near Knysna.",
-    approvalStatus: "rejected",
     products: [
       {
         name: "Fynbos honey (500 g)",
