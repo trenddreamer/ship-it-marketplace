@@ -4,7 +4,12 @@ import { requireAccount } from "~/accounts.server";
 import { SelectField } from "~/components/select-field";
 import { TextField } from "~/components/text-field";
 import { db } from "~/db/client.server";
-import { deliveryAddressSchema, findDeliveryAddress, setDeliveryAddress } from "~/modules/accounts";
+import {
+  deliveryAddressSchema,
+  deliveryAddressStatus,
+  findDeliveryAddress,
+  setDeliveryAddress,
+} from "~/modules/accounts";
 import { towns } from "~/modules/accounts/client";
 import { subscribeSchema } from "~/modules/subscriptions";
 import type { Route } from "./+types/delivery-address";
@@ -24,8 +29,11 @@ function returnTo(request: Request) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const account = await requireAccount(request, "customer");
+  const address = await findDeliveryAddress(db, account.id);
   return {
-    address: await findDeliveryAddress(db, account.id),
+    address,
+    // Saved before Towns: the Customer is asked to choose one.
+    needsTown: deliveryAddressStatus(address) === "needs-town",
     subscribing: returnTo(request) !== null,
   };
 }
@@ -42,9 +50,7 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function DeliveryAddressPage({ loaderData, actionData }: Route.ComponentProps) {
-  const { address, subscribing } = loaderData;
-  // Saved before Towns: the Customer is asked to choose one.
-  const needsTown = address !== null && address.town === null;
+  const { address, needsTown, subscribing } = loaderData;
   const errors: Partial<Record<keyof z.infer<typeof deliveryAddressSchema>, string[]>> =
     actionData?.fieldErrors ?? {};
   return (

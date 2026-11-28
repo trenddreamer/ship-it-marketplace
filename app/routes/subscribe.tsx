@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireAccount } from "~/accounts.server";
 import { FormError } from "~/components/text-field";
 import { db } from "~/db/client.server";
-import { findDeliveryAddress } from "~/modules/accounts";
+import { deliveryAddressStatus, findDeliveryAddress } from "~/modules/accounts";
 import { deliveryScheduleLabel } from "~/modules/deliveries/client";
 import {
   findSubscribableProduct,
@@ -34,8 +34,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   if (!parsed.success) notFound();
   const product = await findSubscribableProduct(db, parsed.data.productId);
   if (!product) notFound();
-  // No Delivery Address, or one saved before Towns: the Customer sets it first.
-  if (!(await findDeliveryAddress(db, account.id))?.town) throw addressFirst(product.id);
+  if (deliveryAddressStatus(await findDeliveryAddress(db, account.id)) !== "ready") {
+    throw addressFirst(product.id);
+  }
   return { product };
 }
 

@@ -1,6 +1,6 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { priceChanges, subscriptions, type DeliverySchedule } from "~/db/schema";
-import { findAccount, findDeliveryAddress } from "~/modules/accounts";
+import { deliveryAddressStatus, findAccount, findDeliveryAddress } from "~/modules/accounts";
 import { addDays, type CalendarDate } from "~/modules/calendar";
 import { deliveryScheduleLabel } from "~/modules/deliveries/client";
 import type { MarketplaceDatabase } from "~/db/database";
@@ -38,9 +38,9 @@ export async function subscribe(
   pick: NewSubscription,
   today: CalendarDate,
 ): Promise<SubscribeResult> {
-  const address = await findDeliveryAddress(database, customerId);
-  if (!address) return { ok: false, error: "no-delivery-address" };
-  if (!address.town) return { ok: false, error: "no-town" };
+  const addressStatus = deliveryAddressStatus(await findDeliveryAddress(database, customerId));
+  if (addressStatus === "missing") return { ok: false, error: "no-delivery-address" };
+  if (addressStatus === "needs-town") return { ok: false, error: "no-town" };
   const product = await findSubscribableProduct(database, pick.productId);
   if (!product) return { ok: false, error: "product-not-found" };
   if (!product.deliverySchedules.includes(pick.deliverySchedule)) {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { deliveryAddressLine, towns } from "../client";
 import {
   deliveryAddressSchema,
+  deliveryAddressStatus,
   findDeliveryAddress,
   setDeliveryAddress,
   signUpCustomer,
@@ -188,5 +189,19 @@ describe("a Delivery Address on one line", () => {
     expect(deliveryAddressLine({ ...home, town: "Hilton", city: "Old Hilton" })).toContain(
       ", Hilton, ",
     );
+  });
+});
+
+describe("a Delivery Address's status", () => {
+  it("is missing when the Customer has none", () => {
+    expect(deliveryAddressStatus(null)).toBe("missing");
+  });
+
+  it("needs a Town when saved before Towns", () => {
+    expect(deliveryAddressStatus({ ...home, town: null, city: "Howick, KZN" })).toBe("needs-town");
+  });
+
+  it("is ready once it is in a Town", () => {
+    expect(deliveryAddressStatus({ ...home, city: "Howick" })).toBe("ready");
   });
 });
