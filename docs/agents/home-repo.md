@@ -1,6 +1,6 @@
 # The Home repo
 
-This repo, `trenddreamer/ship-it-marketplace`, holds only the Marketplace. It is an Enrolled repo of the Home repo, [`trenddreamer/ship-it`](https://github.com/trenddreamer/ship-it), which holds the agents that work on it and every Ticket for it.
+This repo, `trenddreamer/ship-it-marketplace`, holds only the Marketplace. The Home repo, [`trenddreamer/ship-it`](https://github.com/trenddreamer/ship-it), holds the agents that work on it and every Ticket for it.
 
 - **Tickets** for this repo live in the Home repo, labelled `repo:marketplace`. Open, read and label them there (see [issue-tracker.md](./issue-tracker.md)), never in this repo.
 - **Feedback** given in the Marketplace opens a Ticket there too, with the same label: `FEEDBACK_GITHUB_REPO` and `FEEDBACK_REPO_LABEL` in `app/config.server.ts`.

@@ -17,7 +17,7 @@ React Router (framework mode) on Node 22, with Drizzle over SQLite and Vitest. R
 
 ## The Home repo
 
-This repo is an Enrolled repo of the Home repo, `trenddreamer/ship-it`, under the label `repo:marketplace`. Its Tickets live there, not here. See [docs/agents/home-repo.md](./docs/agents/home-repo.md).
+This repo's Tickets, and the agents that work on it, live in the Home repo, `trenddreamer/ship-it`, not here. The label `repo:marketplace` routes a Ticket to this repo. See [docs/agents/home-repo.md](./docs/agents/home-repo.md).
 
 ## Agent skills
 

@@ -22,8 +22,8 @@
 //   When only some are, it is only logged, with a warning naming the rest.
 // - FEEDBACK_GITHUB_REPO: the Home repo, where Feedback issues open, as
 //   `owner/name`. Defaults to `trenddreamer/ship-it`.
-// - FEEDBACK_REPO_LABEL: the `repo:` label that routes Feedback to this app's
-//   Enrolled repo. Defaults to `repo:marketplace`.
+// - FEEDBACK_REPO_LABEL: the `repo:` label that routes Feedback to this repo.
+//   Defaults to `repo:marketplace`.
 
 const defaults = {
   SESSION_SECRET: "ship-it-local-session-secret",
