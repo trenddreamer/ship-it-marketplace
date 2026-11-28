@@ -23,8 +23,9 @@ drizzle/*
 *bun.lock
 skills-lock.json
 
-# Vendored agent skills, installed with `npx skills add`.
-.claude/skills/*
+# Vendored agent skills, installed with `npx skills add` (see skills-lock.json).
+# One line per skill: a skill written here, like verify, is checked like any file.
+.claude/skills/setup-ts-deep-modules/*
 
 # Generated test snapshots.
 *__snapshots__/*
