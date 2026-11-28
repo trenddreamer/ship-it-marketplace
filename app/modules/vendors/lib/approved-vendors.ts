@@ -2,6 +2,7 @@ import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { products, vendors } from "~/db/schema";
 import { formatPrice } from "~/modules/price";
 import type { MarketplaceDatabase } from "~/db/database";
+import { listCollectionPointsByVendor, type CollectionPoint } from "./handover";
 
 export interface ShownProduct {
   id: number;
@@ -17,19 +18,29 @@ export interface ShownVendor {
   id: number;
   name: string;
   description: string;
+  /** Whether it delivers to Customers' doors. */
+  delivers: boolean;
+  /** Where and when Customers can collect from it, in the order it added them. */
+  collectionPoints: CollectionPoint[];
   products: ShownProduct[];
 }
 
 /**
  * The Vendors a Customer may see: every approved Vendor, each with its
- * Products and their Price per Delivery, ordered by name. Approved Vendors
+ * Products and their Price per Delivery, ordered by name, and how it hands
+ * over Deliveries: whether it delivers, and its Collection Points. Approved Vendors
  * without Products are included with an empty list. Pending and rejected
  * Vendors, and their Products, are never returned; nor are Products their
  * Vendor stopped selling.
  */
 export async function listApprovedVendors(database: MarketplaceDatabase): Promise<ShownVendor[]> {
   const approved = await database
-    .select({ id: vendors.id, name: vendors.name, description: vendors.description })
+    .select({
+      id: vendors.id,
+      name: vendors.name,
+      description: vendors.description,
+      delivers: vendors.delivers,
+    })
     .from(vendors)
     .where(eq(vendors.approvalStatus, "approved"))
     .orderBy(asc(vendors.name), asc(vendors.id))
@@ -65,5 +76,13 @@ export async function listApprovedVendors(database: MarketplaceDatabase): Promis
     });
   }
 
-  return approved.map((vendor) => ({ ...vendor, products: byVendor.get(vendor.id) ?? [] }));
+  const points = await listCollectionPointsByVendor(
+    database,
+    approved.map((vendor) => vendor.id),
+  );
+  return approved.map((vendor) => ({
+    ...vendor,
+    collectionPoints: points.get(vendor.id) ?? [],
+    products: byVendor.get(vendor.id) ?? [],
+  }));
 }
