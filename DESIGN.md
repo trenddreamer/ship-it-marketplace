@@ -31,6 +31,7 @@ The Marketplace names colours for what they are for, in `app/modules/theme/theme
 
 These are What's On's tokens (`tailwind.config.ts` in `midlands-whats-on`). The Marketplace uses them as raw material for the named colours below.
 
+<!-- prettier-ignore -->
 | What's On token | Hex | Used here for |
 | --- | --- | --- |
 | `pine-950` | `#0F2A1F` | Ink (text), and the dark-mode header band |
@@ -47,6 +48,7 @@ What's On's six category colours (music, art, food…) are **not** carried over.
 
 ### 2.2 Named colours
 
+<!-- prettier-ignore -->
 | Name | Light | Dark | For |
 | --- | --- | --- | --- |
 | `surface` | `#FBFAF6` | `#0C1B14` | The page |
@@ -83,10 +85,11 @@ Rules:
 
 ### 2.3 The accent: Honey
 
-What's On's accent is coral. The Marketplace has its own, so a Customer can tell the two apart at a glance, and it should say *food*, not *alert*.
+What's On's accent is coral. The Marketplace has its own, so a Customer can tell the two apart at a glance, and it should say _food_, not _alert_.
 
-**Honey** is golden, warm, unmistakably food (honey, butter, yolk), and far from both What's On's coral and the error red. It is a *light* fill, so text on it is pine. Marmalade, a burnt orange, was considered and declined by the Owner on 28 Nov 2026.
+**Honey** is golden, warm, unmistakably food (honey, butter, yolk), and far from both What's On's coral and the error red. It is a _light_ fill, so text on it is pine. Marmalade, a burnt orange, was considered and declined by the Owner on 28 Nov 2026.
 
+<!-- prettier-ignore -->
 | Name | Light | Dark |
 | --- | --- | --- |
 | `accent` | `#E0A526` | `#E0A526` |
@@ -113,6 +116,7 @@ Same two typefaces as What's On, self-hosted (SIL OFL), loaded as What's On does
 - **Body: Inter**, variable. Everything else.
 - Fallback Arial, metric-matched, `font-display: swap`. Antialiased. Language `en-ZA`.
 
+<!-- prettier-ignore -->
 | Role | Size / line | Font and weight | Notes |
 | --- | --- | --- | --- |
 | Page title (hero) | 30/1.02, 60/1 from `md` | Display 800 | `text-wrap: balance`. One per page |
@@ -151,7 +155,7 @@ Nothing under 12px. No italics for emphasis and no all-caps. Titles are sentence
 
 - **Home page (Vendors):** pine header band (the **Midlands Marketplace** wordmark with sun-dot, theme and menu icons, one title, one sentence), then a pine filter bar of white pills (Town, Delivery or Collection Point, Product kind), then "Vendors near you" and the cards. What's On's sticky filter bar, 44px pills and `Free`-style toggles are the model.
 - **Signed-in pages:** a compact 56px `header` bar: the **Midlands Marketplace** wordmark left, icons right (Inbox with badge, account, theme), 44px round icon buttons on a 12%-white fill. It must fit 320px.
-- **Phone bottom bar** (Customer): *Vendors, Subscriptions, Inbox, Account*; Vendor: *Week, Products, Inbox, Account*. 56px, `raised`, a 1px `line` top edge, labels 11px/600, active in `ink`, others `muted`. Fixed; pages leave 80px of room under their content, which the Feedback button already requires.
+- **Phone bottom bar** (Customer): _Vendors, Subscriptions, Inbox, Account_; Vendor: _Week, Products, Inbox, Account_. 56px, `raised`, a 1px `line` top edge, labels 11px/600, active in `ink`, others `muted`. Fixed; pages leave 80px of room under their content, which the Feedback button already requires.
 - **The Subscribe bar:** on a Vendor's or Product's page a fixed bottom bar holds the one accent button. Prefer it to a button buried in the page.
 - One column, one primary action per screen.
 
@@ -161,6 +165,7 @@ Each uses the named colours only.
 
 **Buttons** (all fully round, 48px, 15px/700, label in sentence case)
 
+<!-- prettier-ignore -->
 | Kind | Fill | Text | Use |
 | --- | --- | --- | --- |
 | Accent | `accent` | `on-accent` | The one **Subscribe**/**Buy once** per screen |
@@ -180,7 +185,7 @@ Pressed: primary and accent go one step darker (pine-950; accent 12% darker) plu
 
 **Forms.** Label above, 14px/600 `ink`. Field: `raised`, 1.5px `line-strong` border, 12px radius, 48px tall, 16px text (stops iOS zooming), placeholder `muted`. Focus: the `focus` ring. Hint below in 13px `muted`. Error: below the field, `danger` text 14px with a leading "!" icon, and the field's border becomes `danger`. An error box: `danger-soft` fill, `danger-line` edge, `ink` text. One field per row.
 
-**Empty states.** A `sunken` panel with a hills illustration, one sentence in Display 700, one sentence of help in `muted`, and one button. Example: "No Vendors in Hilton yet." / "Try another Town, or look at everyone in the Midlands." / *Show all Towns*.
+**Empty states.** A `sunken` panel with a hills illustration, one sentence in Display 700, one sentence of help in `muted`, and one button. Example: "No Vendors in Hilton yet." / "Try another Town, or look at everyone in the Midlands." / _Show all Towns_.
 
 **Dialogs and the Feedback button.** `raised`, 24px radius, scrim `rgba(7,20,14,.6)`. The Feedback button is a round 48px `primary` button, bottom-right, 16px from the edges, above the bottom bar.
 
@@ -192,7 +197,7 @@ Pressed: primary and accent go one step darker (pine-950; accent 12% darker) plu
 - Warm, plain, specific, short. Say what happens next. Talk like the person at the stall, not the app: "Your first Delivery is tomorrow." "Hilltop Bakehouse hands it over at Howick market on Saturday."
 - Use the Glossary's words exactly: Vendor, Customer, Product, Subscription, Delivery, Delivery Schedule, Collection Point, Town, Inbox. Never "seller", "item", "order", "plan", "basket", "checkout".
 - Not a supermarket: no exclamation marks, no "Hurry", "Limited", "Best deal", "Save", "Add to cart".
-- Buttons are verbs: *Subscribe*, *Buy once*, *Cancel Subscription*, *Mark handed over*. Errors say what went wrong and what to do: "That email is already signed up. Sign in instead?" Never "Oops".
+- Buttons are verbs: _Subscribe_, _Buy once_, _Cancel Subscription_, _Mark handed over_. Errors say what went wrong and what to do: "That email is already signed up. Sign in instead?" Never "Oops".
 - Every price is followed or preceded by what it buys: "R180 per Delivery".
 
 ## 9. Accessibility and phones
@@ -215,6 +220,6 @@ Pressed: primary and accent go one step darker (pine-950; accent 12% darker) plu
 
 The Owner approved this file on 28 Nov 2026: Honey is the accent, and the name in the header is **Midlands Marketplace**.
 
-The mockups use made-up Vendors (Hilltop Bakehouse, Dargle Free-Range Eggs, Nottingham Road Veg Co.) and AI-generated placeholder photos. They show the feel, not real content. The home-page mockup shows the **Midlands Marketplace** wordmark. The Vendor page mockup is a *forward-looking* pattern: today the Marketplace has no public Vendor page, and Vendors can't yet add photos (DIRECTION priority 6).
+The mockups use made-up Vendors (Hilltop Bakehouse, Dargle Free-Range Eggs, Nottingham Road Veg Co.) and AI-generated placeholder photos. They show the feel, not real content. The home-page mockup shows the **Midlands Marketplace** wordmark. The Vendor page mockup is a _forward-looking_ pattern: today the Marketplace has no public Vendor page, and Vendors can't yet add photos (DIRECTION priority 6).
 
 — Designer (Marketplace Team)
