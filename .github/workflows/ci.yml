@@ -57,7 +57,7 @@ jobs:
 
       - name: Migrate and seed a fresh database
         # Proves every migration applies from scratch and the seed runs,
-        # exactly as the agent workflows do before each run.
+        # exactly as the Home repo's agents do before each run.
         run: |
           npm run db:migrate
           npm run db:seed

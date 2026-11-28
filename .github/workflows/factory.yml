@@ -1,24 +1,20 @@
-# The caller workflow for an Enrolled repo. Copy this file to the Enrolled
-# repo as `.github/workflows/factory.yml`, on its default branch, and change
-# only the Contract below: the three `install`, `seed` and `check` lines in
-# each job. See docs/enrolment/README.md in the Home repo, trenddreamer/ship-it.
+# How the Home repo's agents work on this repo. The Home repo,
+# trenddreamer/ship-it, starts this workflow by this file name, on `main`,
+# when a Ticket labelled `repo:marketplace` is to be explored, built or
+# reviewed, and each job hands its task to the agents' shared workflows
+# there. Nothing in this repo starts it. See docs/agents/home-repo.md.
 #
-# The file name matters: the Home repo's routing job starts this workflow as
-# `factory.yml`, on the repo's default branch. Nothing in the Enrolled repo
-# starts it.
-#
-# THE CONTRACT
-#   install   installs the repo from a fresh checkout, e.g. `npm ci`. The
-#             runner is ubuntu-latest with Node 22 already set up; install
-#             anything else the repo needs here.
-#   seed      sets up and seeds its database, after install. Use `true` if
-#             the repo has none.
-#   check     the checks a change must pass, e.g. `npm run check`.
+# Each job tells the agents how to work on this repo. Keep these the same
+# as the commands in CLAUDE.md:
+#   install   installs it from a fresh checkout. The runner is ubuntu-latest
+#             with Node 22 already set up.
+#   seed      sets up and seeds its database.
+#   check     the checks a change must pass.
 #
 # SECRETS
-#   Set with scripts/set-factory-secrets.sh in the Home repo. Passed one by
-#   one, never inherited, so the Factory gets these three and none of the
-#   repo's other secrets.
+#   Set from the Home repo, with its scripts/set-factory-secrets.sh. Passed
+#   one by one, never inherited, so the agents get these three and none of
+#   this repo's other secrets.
 
 name: Factory
 
@@ -58,9 +54,9 @@ jobs:
       contents: read
     with:
       tickets: ${{ inputs.tickets }}
-      install: npm ci # the Contract
-      seed: npm run db:migrate && npm run db:seed # the Contract
-      check: npm run check # the Contract
+      install: npm ci
+      seed: npm run db:migrate && npm run db:seed
+      check: npm run check
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       FACTORY_APP_ID: ${{ secrets.FACTORY_APP_ID }}
@@ -73,9 +69,9 @@ jobs:
       contents: read
     with:
       ticket: ${{ inputs.ticket }}
-      install: npm ci # the Contract
-      seed: npm run db:migrate && npm run db:seed # the Contract
-      check: npm run check # the Contract
+      install: npm ci
+      seed: npm run db:migrate && npm run db:seed
+      check: npm run check
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       FACTORY_APP_ID: ${{ secrets.FACTORY_APP_ID }}
@@ -89,9 +85,9 @@ jobs:
     with:
       ticket: ${{ inputs.ticket }}
       pr: ${{ inputs.pr }}
-      install: npm ci # the Contract
-      seed: npm run db:migrate && npm run db:seed # the Contract
-      check: npm run check # the Contract
+      install: npm ci
+      seed: npm run db:migrate && npm run db:seed
+      check: npm run check
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       FACTORY_APP_ID: ${{ secrets.FACTORY_APP_ID }}
@@ -106,9 +102,9 @@ jobs:
       task: ${{ inputs.task }}
       spec: ${{ inputs.spec }}
       ticket: ${{ inputs.ticket }}
-      install: npm ci # the Contract
-      seed: npm run db:migrate && npm run db:seed # the Contract
-      check: npm run check # the Contract
+      install: npm ci
+      seed: npm run db:migrate && npm run db:seed
+      check: npm run check
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       FACTORY_APP_ID: ${{ secrets.FACTORY_APP_ID }}
