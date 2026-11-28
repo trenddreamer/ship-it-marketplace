@@ -20,7 +20,7 @@ curl -s -w '\n%{http_code}\n' -H "Authorization: Bearer ship-it-local-cron-secre
 ## Actions and selectors
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-vendor"
+source $RUN/env; sign_in vendor coffee@ship-it.test vendor-password
 $B open $URL/vendor
 $B click @$(ref 'link "Stop selling House espresso blend (500 g)"')   # visible text: "Stop selling"
 $B wait --text "Stop selling House espresso blend (500 g)?"; $B get url   # .../vendor/products/<id>/stop
@@ -36,13 +36,8 @@ $B screenshot --full /tmp/evidence/vendor-stop-selling.png
 The Customer's side (a second session, signed in as `customer@ship-it.test` / `customer-password` as in SKILL.md's Sign in):
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-customer"
-$B set viewport 1280 1600
-$B open $URL/sign-in
-$B find label Email fill customer@ship-it.test
-$B find label Password fill customer-password
-$B find role button click --name "Sign in" --exact
-$B wait 1000; $B open $URL/inbox
+source $RUN/env; sign_in customer customer@ship-it.test customer-password
+$B open $URL/inbox
 $B wait --text "it stopped selling it."; $B get text main | head -4
 $B open $URL/subscriptions
 $B wait --text "Cancelled on"; $B get text main

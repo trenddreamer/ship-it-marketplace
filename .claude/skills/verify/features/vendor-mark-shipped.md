@@ -20,7 +20,7 @@ curl -s -w '\n%{http_code}\n' -H "Authorization: Bearer ship-it-local-cron-secre
 ## Actions and selectors
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-vendor"
+source $RUN/env; sign_in vendor coffee@ship-it.test vendor-password
 $B open $URL/vendor
 $B snapshot -i -c | grep -A2 'Deliveries due'   # button "Mark House espresso blend (500 g) for customer@ship-it.test shipped"
 $B screenshot --full /tmp/evidence/vendor-mark-shipped-before.png

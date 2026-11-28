@@ -13,7 +13,7 @@ A fresh seed, or any database where this Customer's address is still the seeded 
 ## Actions and selectors
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-customer"
+source $RUN/env; sign_in customer customer@ship-it.test customer-password
 $B open $URL/subscriptions
 $B click @$(ref 'link "Change your Delivery Address"')
 $B wait --text "Your Delivery Address"; $B get url                # .../delivery-address

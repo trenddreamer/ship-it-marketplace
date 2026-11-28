@@ -13,14 +13,7 @@ A fresh seed (any seeded Account works; this uses the Customer). Signed in as `c
 ## Actions and selectors
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-signout"
-mkdir -p /tmp/evidence
-$B set viewport 1280 1600
-$B open $URL/sign-in
-$B find label Email fill customer@ship-it.test
-$B find label Password fill customer-password
-$B find role button click --name "Sign in" --exact
-$B wait --fn "location.pathname === '/'"
+source $RUN/env; sign_in signout customer@ship-it.test customer-password
 $B find role button click --name "Account menu" --exact
 $B wait --text "customer@ship-it.test"     # the open menu: email, "Customer", button "Sign out"
 $B screenshot --full /tmp/evidence/sign-out-before.png

@@ -16,7 +16,6 @@ A fresh seed (only the menu part needs it). A new `agent-browser` session, `$SES
 
 ```bash
 source $RUN/env; B="agent-browser --session $SESSION_PREFIX-theme"
-mkdir -p /tmp/evidence
 BG='getComputedStyle(document.body).backgroundColor'
 $B set viewport 1280 1600
 $B set media light
@@ -39,11 +38,7 @@ $B wait --fn "!!document.querySelector('[aria-label^=\"Theme: Match my device.\"
 $B eval "$BG"                                    # rgb(255, 255, 255): the OS again
 
 # The account menu, from the keyboard:
-$B open $URL/sign-in
-$B find label Email fill customer@ship-it.test
-$B find label Password fill customer-password
-$B find role button click --name "Sign in" --exact
-$B wait --fn "location.pathname === '/'"
+sign_in theme customer@ship-it.test customer-password    # the same session, now signed in
 $B find role button click --name "Account menu" --exact
 $B wait --text "customer@ship-it.test"
 $B screenshot --full /tmp/evidence/theme-and-account-menu-open.png

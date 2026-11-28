@@ -13,7 +13,7 @@ A fresh seed. Signed in as the approved Vendor `coffee@ship-it.test` / `vendor-p
 ## Actions and selectors
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-vendor"
+source $RUN/env; sign_in vendor coffee@ship-it.test vendor-password
 $B open $URL/vendor
 $B click @$(ref 'link "Add a Product"')            # or: $B open $URL/vendor/products/new
 $B wait --text "Price per Delivery (R)"

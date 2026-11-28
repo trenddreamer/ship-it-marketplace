@@ -13,14 +13,7 @@ A fresh seed: "Joburg Craft Bakery" (`bakery@ship-it.test`, Product "Sourdough l
 ## Actions and selectors
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-reject-admin"
-mkdir -p /tmp/evidence
-$B set viewport 1280 1600
-$B open $URL/sign-in
-$B find label Email fill admin@ship-it.test
-$B find label Password fill admin-password
-$B find role button click --name "Sign in" --exact
-$B wait --fn "location.pathname === '/admin'"
+source $RUN/env; sign_in reject-admin admin@ship-it.test admin-password
 $B snapshot -i -c | grep -E "Joburg|Reject|Approve"   # heading "Joburg Craft Bakery", buttons "Approve ..." and "Reject ..."
 $B screenshot --full /tmp/evidence/admin-reject-vendor-before.png
 $B find role button click --name "Reject Joburg Craft Bakery" --exact
@@ -28,12 +21,7 @@ $B wait --text "No Vendors are awaiting approval."
 $B screenshot --full /tmp/evidence/admin-reject-vendor.png
 
 # The Vendor just rejected:
-B="agent-browser --session $SESSION_PREFIX-reject-bakery"
-$B set viewport 1280 1600
-$B open $URL/sign-in
-$B find label Email fill bakery@ship-it.test
-$B find label Password fill vendor-password
-$B find role button click --name "Sign in" --exact
+sign_in reject-bakery bakery@ship-it.test vendor-password
 $B wait --text "Rejected: an Admin turned your business down"
 $B get url; $B get text main; $B snapshot -i -c
 $B screenshot --full /tmp/evidence/admin-reject-vendor-rejected.png
@@ -41,12 +29,7 @@ $B open $URL/vendor/products/new; $B get text body    # refused (403)
 $B open $URL/inbox; $B get text main
 
 # The Vendor the seed rejected:
-B="agent-browser --session $SESSION_PREFIX-reject-honey"
-$B set viewport 1280 1600
-$B open $URL/sign-in
-$B find label Email fill honey@ship-it.test
-$B find label Password fill vendor-password
-$B find role button click --name "Sign in" --exact
+sign_in reject-honey honey@ship-it.test vendor-password
 $B wait --text "Rejected: an Admin turned your business down"
 $B get text main
 $B screenshot --full /tmp/evidence/admin-reject-vendor-honey.png

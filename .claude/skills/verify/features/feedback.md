@@ -13,14 +13,7 @@ A fresh seed. Signed in as `customer@ship-it.test` / `customer-password` in sess
 ## Actions and selectors
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-feedback"
-mkdir -p /tmp/evidence
-$B set viewport 1280 1600
-$B open $URL/sign-in
-$B find label Email fill customer@ship-it.test
-$B find label Password fill customer-password
-$B find role button click --name "Sign in" --exact
-$B wait --fn "location.pathname === '/'"
+source $RUN/env; sign_in feedback customer@ship-it.test customer-password
 $B click @$(ref 'link "Subscriptions"')
 $B wait --fn "location.pathname === '/subscriptions'"
 $B find role button click --name "Feedback" --exact

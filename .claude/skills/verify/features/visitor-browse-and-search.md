@@ -14,7 +14,6 @@ A fresh seed. Not signed in (a new `agent-browser` session). Changes nothing, so
 
 ```bash
 source $RUN/env; B="agent-browser --session $SESSION_PREFIX-visitor"
-mkdir -p /tmp/evidence
 $B set viewport 1280 1600
 $B open $URL/
 $B wait --text "Karoo Free-Range Farm"

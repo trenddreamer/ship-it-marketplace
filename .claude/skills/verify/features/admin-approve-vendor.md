@@ -13,7 +13,7 @@ A fresh seed: one Vendor awaiting approval, "Joburg Craft Bakery" (`bakery@ship-
 ## Actions and selectors
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-admin"
+source $RUN/env; sign_in admin admin@ship-it.test admin-password
 $B open $URL/admin
 $B snapshot -i -c        # region "Vendors awaiting approval": heading "Joburg Craft Bakery", buttons "Approve ..." and "Reject ..."
 $B screenshot --full /tmp/evidence/admin-approve-vendor-before.png

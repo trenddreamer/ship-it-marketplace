@@ -7,7 +7,7 @@ After a Vendor ships a Delivery, the Customer finds the Charge on their Charges 
 A fresh seed, on which the seeded Customer's espresso Subscription is still active (not cancelled, as [customer-change-subscription.md](./customer-change-subscription.md) does). Signed in as the Customer `customer@ship-it.test` / `customer-password` in session `$SESSION_PREFIX-customer` (Sign in, in SKILL.md). Before anything is shipped, their Charges page reads "No Charges yet.":
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-customer"
+source $RUN/env; sign_in customer customer@ship-it.test customer-password
 $B open $URL/charges
 $B wait --text "No Charges yet."
 $B screenshot --full /tmp/evidence/customer-charges-before.png
@@ -22,7 +22,7 @@ Then follow [vendor-mark-shipped.md](./vendor-mark-shipped.md) to its Expected r
 ## Actions and selectors
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-customer"
+source $RUN/env; sign_in customer customer@ship-it.test customer-password
 $B open $URL/
 $B click @$(ref 'link "Charges"')
 $B wait --text "Your Charges"; $B get url                         # .../charges

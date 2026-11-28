@@ -13,7 +13,7 @@ A fresh seed. Signed in as the Vendor `coffee@ship-it.test` / `vendor-password` 
 ## Actions and selectors
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-vendor"
+source $RUN/env; sign_in vendor coffee@ship-it.test vendor-password
 $B open $URL/vendor
 $B screenshot --full /tmp/evidence/vendor-delivery-schedules-before.png
 # Offer the filter Weekly too: a select and an "Offer it" button, named by their aria-labels.

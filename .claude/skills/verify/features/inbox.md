@@ -13,14 +13,7 @@ A fresh seed: the Admin's Inbox holds one unread Notification, "Joburg Craft Bak
 ## Actions and selectors
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-inbox-admin"
-mkdir -p /tmp/evidence
-$B set viewport 1280 1600
-$B open $URL/sign-in
-$B find label Email fill admin@ship-it.test
-$B find label Password fill admin-password
-$B find role button click --name "Sign in" --exact
-$B wait --fn "location.pathname === '/admin'"
+source $RUN/env; sign_in inbox-admin admin@ship-it.test admin-password
 $B snapshot -i -c | grep Inbox            # link "Inbox (1 unread)"
 $B click @$(ref 'link "Inbox')
 $B wait --text "awaiting approval"
@@ -34,13 +27,7 @@ $B open $URL/inbox; $B get text main      # the same Notification, no "New"
 $B screenshot --full /tmp/evidence/inbox-read.png
 
 # An Account with no Notifications:
-B="agent-browser --session $SESSION_PREFIX-inbox-customer"
-$B set viewport 1280 1600
-$B open $URL/sign-in
-$B find label Email fill customer@ship-it.test
-$B find label Password fill customer-password
-$B find role button click --name "Sign in" --exact
-$B wait --fn "location.pathname === '/'"
+sign_in inbox-customer customer@ship-it.test customer-password
 $B click @$(ref 'link "Inbox')
 $B wait --text "No Notifications yet."
 $B screenshot --full /tmp/evidence/inbox-customer.png

@@ -15,7 +15,7 @@ A fresh seed. Signed in as the Vendor `coffee@ship-it.test` / `vendor-password` 
 Change the Price, trying the current one first:
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-vendor"
+source $RUN/env; sign_in vendor coffee@ship-it.test vendor-password
 $B open $URL/vendor
 $B click @$(ref 'link "Change the Price of House espresso blend (500 g)"')   # visible text: "Change Price"
 $B wait --text "New Price per Delivery (R)"; $B get url                        # .../vendor/products/<id>/price
@@ -31,13 +31,8 @@ $B screenshot --full /tmp/evidence/vendor-change-price.png
 The Customer is told (a second session, signed in as `customer@ship-it.test` / `customer-password` as in SKILL.md's Sign in):
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-customer"
-$B set viewport 1280 1600
-$B open $URL/sign-in
-$B find label Email fill customer@ship-it.test
-$B find label Password fill customer-password
-$B find role button click --name "Sign in" --exact
-$B wait 1000; $B open $URL/inbox
+source $RUN/env; sign_in customer customer@ship-it.test customer-password
+$B open $URL/inbox
 $B wait --text "changed the Price of House espresso blend (500 g)"; $B get text main
 $B screenshot --full /tmp/evidence/vendor-change-price-inbox.png
 ```
@@ -45,7 +40,7 @@ $B screenshot --full /tmp/evidence/vendor-change-price-inbox.png
 The Delivery due tomorrow (inside the Notice Period) and the one due in 15 days (after it):
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-vendor"
+source $RUN/env; sign_in vendor coffee@ship-it.test vendor-password
 TOMORROW=$(TZ=Africa/Johannesburg date -d tomorrow +%F)
 LATER=$(TZ=Africa/Johannesburg date -d '+15 days' +%F)
 curl -s -w '\n%{http_code}\n' -H "Authorization: Bearer ship-it-local-cron-secret" "$URL/jobs/create-due-deliveries?today=$TOMORROW"

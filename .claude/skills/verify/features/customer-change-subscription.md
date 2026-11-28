@@ -18,12 +18,10 @@ A fresh seed. Signed in as the Customer `customer@ship-it.test` / `customer-pass
 
 ## Actions and selectors
 
-Every Subscription has its own "Switch schedule" and "Cancel Subscription" buttons, with the same names, so `find role button --name` would pick the first on the page. Take the ref from the snapshot lines under the Product's heading, up to the next heading, with `in_item`. Cancelled Subscriptions move to the end of the list, so don't rely on the order:
+Every Subscription has its own "Switch schedule" and "Cancel Subscription" buttons, with the same names, so `find role button --name` would pick the first on the page. Take the ref from the snapshot lines under the Product's heading, up to the next heading, with `in_item`, from `$RUN/env`. Cancelled Subscriptions move to the end of the list, so don't rely on the order:
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-customer"
-# in_item "<Product name>" '<snapshot text>': the ref of the first match between that Product's heading and the next heading.
-in_item() { $B snapshot -i | awk -v h="heading \"$1\"" 'index($0, h) { f = 1; next } /heading "/ { f = 0 } f' | grep -F "$2" | head -1 | grep -o 'ref=e[0-9]*' | cut -d= -f2; }
+source $RUN/env; sign_in customer customer@ship-it.test customer-password
 $B open $URL/subscriptions
 $B wait --text "Your Subscriptions"
 $B snapshot -i | grep -A5 'heading "Free-range eggs (30)"'      # combobox "Switch to": Every two weeks
@@ -41,13 +39,8 @@ The select is labelled "Switch to" and lists only the schedules the Product offe
 Then the Vendor's Inbox:
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-vendor"
-$B set viewport 1280 1600
-$B open $URL/sign-in
-$B find label Email fill coffee@ship-it.test
-$B find label Password fill vendor-password
-$B find role button click --name "Sign in" --exact
-$B wait 1000; $B get url                                           # .../vendor
+source $RUN/env; sign_in vendor coffee@ship-it.test vendor-password
+$B get url                                           # .../vendor
 $B click @$(ref 'link "Inbox')                                     # "Inbox", or "Inbox (1 unread)"
 $B wait --text "cancelled their Subscription"
 $B screenshot --full /tmp/evidence/customer-change-subscription-vendor.png

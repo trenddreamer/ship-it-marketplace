@@ -18,12 +18,13 @@ From the repo root. The server is the production build, as in the journey: no de
 ```bash
 npm ci                                   # skip if node_modules is already installed from this lockfile
 RUN=$(mktemp -d /tmp/verify-XXXXXX)      # this run's database, logs and state
+mkdir -p /tmp/evidence                   # the screenshots (Evidence)
 PORT=$(node -e 'const s=require("net").createServer();s.listen(0,()=>{console.log(s.address().port);s.close()})')
 # As e2e/run.ts does: never Turso, and Feedback only logged (all three FEEDBACK_APP_* set opens real GitHub issues).
 unset TURSO_DATABASE_URL TURSO_AUTH_TOKEN FEEDBACK_APP_ID FEEDBACK_APP_PRIVATE_KEY FEEDBACK_APP_INSTALLATION_ID
 export DATABASE_PATH=$RUN/marketplace.db
 npm run db:migrate && npm run db:seed    # prints "Seeded $RUN/marketplace.db."
-npm run build
+npm run build                            # relaunching on this same commit: skip, the build doesn't depend on the database
 # setsid: the server gets its own process group, whose id its shell writes to $RUN/server.pgid.
 PORT=$PORT HOST=127.0.0.1 ACCEPT_JOB_TODAY=true \
   setsid sh -c 'echo $$ > "$0"; exec npm run start' $RUN/server.pgid > $RUN/server.log 2>&1 < /dev/null &
@@ -39,13 +40,31 @@ EOF
 cat >> $RUN/env <<'EOF'
 # ref 'link "Add a Product"': the snapshot ref of the first element whose line has that text, in session $B.
 ref() { $B snapshot -i | grep -F "$1" | head -1 | grep -o 'ref=e[0-9]*' | cut -d= -f2; }
+# in_item "<heading>" '<snapshot text>': the same, but only between that heading and the next one,
+# for controls that repeat under every item (each Subscription's "Cancel Subscription").
+in_item() { $B snapshot -i | awk -v h="heading \"$1\"" 'index($0, h) { f = 1; next } /heading "/ { f = 0 } f' | grep -F "$2" | head -1 | grep -o 'ref=e[0-9]*' | cut -d= -f2; }
+# sign_in <who> <email> <password>: sets B to this run's session "<who>", signs it in as signIn in
+# e2e/helpers.ts does, and prints the URL it lands on. A session already signed in is left as it is:
+# /sign-in sends it straight on.
+sign_in() {
+  B="agent-browser --session $SESSION_PREFIX-$1"
+  $B set viewport 1280 1600 > /dev/null
+  $B open "$URL/sign-in" > /dev/null
+  if [ "$($B get url)" = "$URL/sign-in" ]; then
+    $B find label Email fill "$2" > /dev/null
+    $B find label Password fill "$3" > /dev/null
+    $B find role button click --name "Sign in" --exact > /dev/null
+    $B wait --fn "location.pathname !== '/sign-in'" > /dev/null || echo "still on /sign-in: wrong email or password?" >&2
+  fi
+  $B get url
+}
 EOF
 echo "RUN=$RUN"; curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:$PORT/
 ```
 
 **Ready** when `curl http://127.0.0.1:$PORT/` answers `200` and `$RUN/server.log` has the line `[react-router-serve] http://localhost:<PORT> (http://127.0.0.1:<PORT>)`. The `... is not set: using the local default` warnings in the log are expected.
 
-`setsid` puts the server (npm, its shell and node) in its own process group, so Cleanup can stop exactly that group. Don't use `$!` for it: `setsid` may fork, and then `$!` is a process that has already exited.
+`setsid` puts the server (npm, its shell and node) in its own process group, so Cleanup can stop exactly that group. Don't use `$!` for it: `setsid` may fork, and then `$!` is a process that has already exited. For the same reason the shell may print `[1]+ Done ... setsid sh -c ...` straight away: that is the fork exiting, not the server. Trust the Ready check.
 
 ## Doctor
 
@@ -71,22 +90,15 @@ An unusable environment looks like:
 
 ## Drive
 
-Use one `agent-browser` session per Account, named from `$SESSION_PREFIX` (`--session $SESSION_PREFIX-admin`, `-vendor`, `-customer`, `-signup`), so cookies never mix and Cleanup closes only yours. Set a tall viewport first:
+Use one `agent-browser` session per Account, named `$SESSION_PREFIX-<who>` (`-admin`, `-vendor`, `-customer`, or one per feature and Account, like `-reject-honey`), so cookies never mix and Cleanup closes only yours. Never sign a session in as a second Account: `/sign-in` sends a signed-in session straight on, so it stays the first.
+
+**Sign in** with `sign_in`, from `$RUN/env`. It sets `$B` to the session, with a tall 1280x1600 viewport, and prints the landing URL:
 
 ```bash
-source $RUN/env; B="agent-browser --session $SESSION_PREFIX-admin"
-$B set viewport 1280 1600
+source $RUN/env; sign_in admin admin@ship-it.test admin-password    # http://127.0.0.1:<PORT>/admin
 ```
 
-**Sign in** (as `signIn` in `e2e/helpers.ts`):
-
-```bash
-$B open $URL/sign-in
-$B find label Email fill admin@ship-it.test
-$B find label Password fill admin-password
-$B find role button click --name "Sign in" --exact
-$B wait 1000; $B get url        # no longer /sign-in
-```
+[sign-in.md](./features/sign-in.md) spells out the same steps, as the feature it verifies.
 
 The seeded Accounts (`app/db/seed.ts`, `e2e/helpers.ts`):
 
@@ -110,7 +122,9 @@ What works with `agent-browser` 0.27, and what doesn't:
   $B click @$(ref 'link "Subscribe to Beef boerewors"')
   ```
 
-  Refs change after every navigation: take a new snapshot each time. Or `open` the URL directly, as the journey does (`/?q=chai`).
+  Refs change after every navigation: take a new snapshot each time. Or `open` the URL directly, as the journey does (`/?q=chai`). To type in the search box: `$B fill @$(ref 'searchbox "Search"') chai; $B press Enter`. Match a name that changes with state by its start: `ref 'link "Inbox'` finds "Inbox" and "Inbox (1 unread)".
+
+- **The same control under every item** (each Subscription's "Switch schedule" and "Cancel Subscription"): `find role button` and `ref` take the first on the page. Use `in_item "<the item's heading>" 'button "Cancel Subscription"'`.
 
 - **Below the fold**: a `click` on an element outside the viewport can report "Done" and do nothing. Keep the 1280x1600 viewport, or `scrollintoview` first, and check the result.
 - `/sign-in` has a header link and a form button both named "Sign in": click the button, as above.
@@ -118,7 +132,7 @@ What works with `agent-browser` 0.27, and what doesn't:
 - Wait for the expected result, not a fixed time: `$B wait --text "<expected text>"` fails after 30 s if it never appears.
 - See what's on the page: `$B snapshot -i -c` (interactive elements with refs; it leaves out plain text), `$B get text main`, `$B get url`.
 
-Approving, subscribing and marking shipped change the database. Each feature file assumes a fresh seed; on a used database, check its starting state first, or launch again with a new `$RUN`.
+Approving, subscribing and marking shipped change the database. Each feature file assumes a fresh seed; on a used database, check its starting state first, or run Cleanup and launch again with a new `$RUN`.
 
 ## Evidence
 
@@ -148,11 +162,34 @@ Never `agent-browser close --all`, `pkill node` or `kill` by port: other runs an
 
 One file per feature, each with its starting state, route, actions, selectors, expected result and how it fails:
 
-- [sign-in.md](./features/sign-in.md): each kind of Account signs in.
+Visitors and Accounts:
+
+- [visitor-browse-and-search.md](./features/visitor-browse-and-search.md): a visitor sees the approved Vendors and searches their Products.
 - [sign-up.md](./features/sign-up.md): a visitor signs up as a Customer or a Vendor.
-- [vendor-add-product.md](./features/vendor-add-product.md): an approved Vendor adds a Product.
+- [sign-in.md](./features/sign-in.md): each kind of Account signs in.
+- [sign-out.md](./features/sign-out.md): a signed-in Account signs out from the account menu.
+- [inbox.md](./features/inbox.md): an Account reads its Inbox, and its Notifications are read once opened.
+- [feedback.md](./features/feedback.md): a signed-in Customer gives Feedback; a visitor has no button.
+- [theme-and-account-menu.md](./features/theme-and-account-menu.md): pinning Light or Dark, and the account menu from the keyboard.
+
+The Admin:
+
 - [admin-approve-vendor.md](./features/admin-approve-vendor.md): the Admin approves a pending Vendor.
-- [customer-subscribe.md](./features/customer-subscribe.md): a Customer subscribes to a Product.
+- [admin-reject-vendor.md](./features/admin-reject-vendor.md): the Admin rejects a pending Vendor, who then sees only that.
+
+Vendors:
+
+- [vendor-add-product.md](./features/vendor-add-product.md): an approved Vendor adds a Product.
+- [vendor-change-price.md](./features/vendor-change-price.md): a Vendor changes a Price, after the Notice Period.
+- [vendor-delivery-schedules.md](./features/vendor-delivery-schedules.md): a Vendor offers a Product on another Delivery Schedule, and stops one.
+- [vendor-stop-selling.md](./features/vendor-stop-selling.md): a Vendor stops selling a Product, which cancels its Subscriptions.
 - [vendor-mark-shipped.md](./features/vendor-mark-shipped.md): a Vendor marks a due Delivery shipped.
 
-A feature with no file yet: find its steps in `e2e/journey/` and write the file, in the same shape, before you rely on it.
+Customers:
+
+- [customer-subscribe.md](./features/customer-subscribe.md): a Customer subscribes to a Product.
+- [customer-delivery-address.md](./features/customer-delivery-address.md): a Customer sets or changes their Delivery Address.
+- [customer-change-subscription.md](./features/customer-change-subscription.md): a Customer switches a Delivery Schedule and cancels a Subscription.
+- [customer-charges.md](./features/customer-charges.md): a Customer sees a Charge once a Vendor ships.
+
+A feature added after these: find its steps in `e2e/journey/` and write its file, in the same shape, before you rely on it.
