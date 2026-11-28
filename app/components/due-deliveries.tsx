@@ -1,6 +1,6 @@
 import { Form } from "react-router";
 import { FormError } from "~/components/text-field";
-import { deliveryAddressLine, type DeliveryAddress } from "~/modules/accounts/client";
+import { deliveryAddressLine, type SavedDeliveryAddress } from "~/modules/accounts/client";
 
 interface ShownDelivery {
   id: number;
@@ -8,7 +8,7 @@ interface ShownDelivery {
   dueOn: string;
   productName: string;
   customerEmail: string;
-  deliveryAddress: DeliveryAddress;
+  deliveryAddress: SavedDeliveryAddress;
   /** The recorded Price, formatted. */
   price: string;
 }

@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { countUnread, openInbox } from "~/modules/notifications";
 import { findSubscribableProduct, listCustomerSubscriptions, subscribe } from "../index";
-import { addCustomer, addVendor, addVendorProduct, freshDatabase } from "./database";
+import {
+  addCustomer,
+  addVendor,
+  addVendorProduct,
+  freshDatabase,
+  makeAddressPreTowns,
+} from "./database";
 
 const today = "2026-11-25";
 
@@ -57,6 +63,23 @@ describe("subscribing", () => {
 
     expect(result).toEqual({ ok: false, error: "no-delivery-address" });
     expect(await listCustomerSubscriptions(database, sipho)).toEqual([]);
+  });
+
+  it("is refused, creating nothing, when the Delivery Address has no Town, and keeps the Subscriptions the Customer has", async () => {
+    const database = await freshDatabase();
+    const { vendorId } = await addVendor(database, "Karoo Farm");
+    const eggs = await addVendorProduct(database, vendorId, "Free-range eggs");
+    const lamb = await addVendorProduct(database, vendorId, "Karoo lamb box");
+    const thandi = await addCustomer(database, "thandi@example.test");
+    await subscribe(database, thandi, weekly(eggs), today);
+    await makeAddressPreTowns(database, thandi);
+
+    const result = await subscribe(database, thandi, weekly(lamb), today);
+
+    expect(result).toEqual({ ok: false, error: "no-town" });
+    expect(await listCustomerSubscriptions(database, thandi)).toMatchObject([
+      { productName: "Free-range eggs", cancelledOn: null, nextDueOn: "2026-11-26" },
+    ]);
   });
 
   it("is refused on a Delivery Schedule the Product doesn't offer", async () => {

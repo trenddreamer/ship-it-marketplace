@@ -1,18 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { deliveryAddressLine } from "../client";
+import { deliveryAddressLine, towns } from "../client";
 import {
   deliveryAddressSchema,
   findDeliveryAddress,
   setDeliveryAddress,
   signUpCustomer,
+  type DeliveryAddress,
 } from "../index";
+import { deliveryAddresses } from "~/db/schema";
 import { freshDatabase } from "~/db/fresh-database";
 
-const home = {
-  street: "12 Long Street",
-  suburb: "Gardens",
-  city: "Cape Town",
-  postalCode: "8001",
+const home: DeliveryAddress = {
+  street: "12 Main Street",
+  suburb: "Howick West",
+  town: "Howick",
+  postalCode: "3290",
 };
 
 async function customer(database: Awaited<ReturnType<typeof freshDatabase>>, email: string) {
@@ -22,30 +24,30 @@ async function customer(database: Awaited<ReturnType<typeof freshDatabase>>, ema
 }
 
 describe("a Customer's Delivery Address", () => {
-  it("is missing until they set it", async () => {
+  it("is missing until they set it, then is in their Town", async () => {
     const database = await freshDatabase();
     const thandi = await customer(database, "thandi@example.test");
 
     expect(await findDeliveryAddress(database, thandi)).toBeNull();
 
     await setDeliveryAddress(database, thandi, home);
-    expect(await findDeliveryAddress(database, thandi)).toEqual(home);
+    expect(await findDeliveryAddress(database, thandi)).toEqual({ ...home, city: "Howick" });
   });
 
   it("is one per Customer: setting it again changes it", async () => {
     const database = await freshDatabase();
     const thandi = await customer(database, "thandi@example.test");
-    const moved = {
-      street: "3 Jan Smuts Avenue",
-      suburb: "Parktown",
-      city: "Johannesburg",
-      postalCode: "2193",
+    const moved: DeliveryAddress = {
+      street: "4 Old Main Road",
+      suburb: "Lions River",
+      town: "Dargle",
+      postalCode: "3265",
     };
 
     await setDeliveryAddress(database, thandi, home);
     await setDeliveryAddress(database, thandi, moved);
 
-    expect(await findDeliveryAddress(database, thandi)).toEqual(moved);
+    expect(await findDeliveryAddress(database, thandi)).toEqual({ ...moved, city: "Dargle" });
   });
 
   it("belongs to that Customer only", async () => {
@@ -57,34 +59,97 @@ describe("a Customer's Delivery Address", () => {
 
     expect(await findDeliveryAddress(database, sipho)).toBeNull();
   });
+
+  it("has no Town when saved before Towns, until the Customer picks one", async () => {
+    const database = await freshDatabase();
+    const thandi = await customer(database, "thandi@example.test");
+    await database
+      .insert(deliveryAddresses)
+      .values({
+        accountId: thandi,
+        street: "12 Main Street",
+        suburb: "Howick West",
+        city: "Howick, KZN",
+        postalCode: "3290",
+      })
+      .run();
+
+    expect(await findDeliveryAddress(database, thandi)).toEqual({
+      street: "12 Main Street",
+      suburb: "Howick West",
+      town: null,
+      city: "Howick, KZN",
+      postalCode: "3290",
+    });
+
+    await setDeliveryAddress(database, thandi, home);
+    expect(await findDeliveryAddress(database, thandi)).toEqual({ ...home, city: "Howick" });
+  });
+});
+
+describe("the Towns", () => {
+  it("are the eleven the Marketplace serves, in the glossary's order", () => {
+    expect(towns).toEqual([
+      "Howick",
+      "Hilton",
+      "Merrivale",
+      "Nottingham Road",
+      "Mooi River",
+      "Balgowan",
+      "Lidgetton",
+      "Curry's Post",
+      "Rosetta",
+      "Dargle",
+      "Pietermaritzburg",
+    ]);
+  });
 });
 
 describe("deliveryAddressSchema", () => {
   it("trims each line", () => {
     expect(
       deliveryAddressSchema.parse({
-        street: " 12 Long Street ",
-        suburb: " Gardens",
-        city: "Cape Town ",
-        postalCode: " 8001 ",
+        street: " 12 Main Street ",
+        suburb: " Howick West",
+        town: "Howick",
+        postalCode: " 3290 ",
       }),
     ).toEqual(home);
   });
 
-  it("asks for every line", () => {
+  it("asks for every line and a Town", () => {
     const result = deliveryAddressSchema.safeParse({
       street: " ",
       suburb: "",
-      city: "",
+      town: "",
       postalCode: "",
     });
     expect(result.success).toBe(false);
     expect(result.error?.issues.map((issue) => [issue.path[0], issue.message])).toEqual([
       ["street", "Enter the street address."],
       ["suburb", "Enter the suburb."],
-      ["city", "Enter the city or town."],
+      ["town", "Choose your Town."],
       ["postalCode", "Enter the 4-digit postal code."],
     ]);
+  });
+
+  it("takes every Town the Marketplace serves", () => {
+    for (const town of towns) {
+      expect(deliveryAddressSchema.safeParse({ ...home, town }).data?.town).toBe(town);
+    }
+  });
+
+  it("refuses a Town the Marketplace doesn't serve, or none", () => {
+    for (const town of ["Cape Town", "howick", " Howick", "Durban", undefined]) {
+      const result = deliveryAddressSchema.safeParse({ ...home, town });
+      expect(result.error?.issues).toMatchObject([
+        { path: ["town"], message: "Choose your Town." },
+      ]);
+    }
+  });
+
+  it("asks no longer for a city, and drops one if sent", () => {
+    expect(deliveryAddressSchema.parse({ ...home, city: "Cape Town" })).toEqual(home);
   });
 
   it("takes a postal code of exactly 4 digits", () => {
@@ -96,7 +161,7 @@ describe("deliveryAddressSchema", () => {
 
   it("caps each line's length", () => {
     const long = "x".repeat(121);
-    for (const field of ["street", "suburb", "city"] as const) {
+    for (const field of ["street", "suburb"] as const) {
       const result = deliveryAddressSchema.safeParse({ ...home, [field]: long });
       expect(result.error?.issues[0]?.message).toBe("Keep it to 120 characters.");
     }
@@ -107,7 +172,21 @@ describe("deliveryAddressSchema", () => {
 });
 
 describe("a Delivery Address on one line", () => {
-  it("names the street, suburb, city and postal code, in that order", () => {
-    expect(deliveryAddressLine(home)).toBe("12 Long Street, Gardens, Cape Town, 8001");
+  it("names the street, suburb, Town and postal code, in that order", () => {
+    expect(deliveryAddressLine({ ...home, city: "Howick" })).toBe(
+      "12 Main Street, Howick West, Howick, 3290",
+    );
+  });
+
+  it("shows the city where the Town would go, for an address saved before Towns", () => {
+    expect(deliveryAddressLine({ ...home, town: null, city: "Howick, KZN" })).toBe(
+      "12 Main Street, Howick West, Howick, KZN, 3290",
+    );
+  });
+
+  it("shows the Town, not the city, once there is one", () => {
+    expect(deliveryAddressLine({ ...home, town: "Hilton", city: "Old Hilton" })).toContain(
+      ", Hilton, ",
+    );
   });
 });

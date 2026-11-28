@@ -8,6 +8,7 @@ export {
   findDeliveryAddress,
   setDeliveryAddress,
   type DeliveryAddress,
+  type SavedDeliveryAddress,
 } from "./lib/delivery-address";
 export { ensureFirstAdmin, type FirstAdmin } from "./lib/first-admin";
 export {

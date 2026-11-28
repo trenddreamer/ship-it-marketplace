@@ -1,7 +1,7 @@
 import { asc, eq, and, isNull } from "drizzle-orm";
 import { accounts, deliveries, deliveryAddresses, products, subscriptions } from "~/db/schema";
 import type { CalendarDate } from "~/modules/calendar";
-import type { DeliveryAddress } from "~/modules/accounts";
+import type { SavedDeliveryAddress } from "~/modules/accounts";
 import { formatPrice } from "~/modules/price";
 import type { MarketplaceDatabase } from "~/db/database";
 
@@ -12,7 +12,7 @@ export interface DueDelivery {
   productName: string;
   customerEmail: string;
   /** Where to send it: the Customer's Delivery Address as it is now. */
-  deliveryAddress: DeliveryAddress;
+  deliveryAddress: SavedDeliveryAddress;
   /** The Price it records, in whole cents. */
   priceCents: number;
   /** The Price formatted for display, e.g. "R 150,00". */
@@ -35,6 +35,7 @@ export async function listVendorDueDeliveries(
       customerEmail: accounts.email,
       street: deliveryAddresses.street,
       suburb: deliveryAddresses.suburb,
+      town: deliveryAddresses.town,
       city: deliveryAddresses.city,
       postalCode: deliveryAddresses.postalCode,
       priceCents: deliveries.priceCents,
@@ -48,9 +49,9 @@ export async function listVendorDueDeliveries(
     .where(and(eq(products.vendorId, vendorId), isNull(deliveries.shippedOn)))
     .orderBy(asc(deliveries.dueOn), asc(deliveries.id))
     .all();
-  return rows.map(({ street, suburb, city, postalCode, ...delivery }) => ({
+  return rows.map(({ street, suburb, town, city, postalCode, ...delivery }) => ({
     ...delivery,
-    deliveryAddress: { street, suburb, city, postalCode },
+    deliveryAddress: { street, suburb, town, city, postalCode },
     price: formatPrice(delivery.priceCents),
   }));
 }

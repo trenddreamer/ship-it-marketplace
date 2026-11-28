@@ -25,10 +25,10 @@ export async function addCustomer(database: MarketplaceDatabase, email: string):
   const result = await signUpCustomer(database, { email, password: "a-good-password" });
   if (!result.ok) throw new Error(`signing up ${email} failed`);
   await setDeliveryAddress(database, result.account.id, {
-    street: "12 Long Street",
-    suburb: "Gardens",
-    city: "Cape Town",
-    postalCode: "8001",
+    street: "12 Main Street",
+    suburb: "Howick West",
+    town: "Howick",
+    postalCode: "3290",
   });
   return result.account.id;
 }

@@ -2,7 +2,12 @@
 // Subscriptions through the modules that own them.
 import { eq } from "drizzle-orm";
 import * as schema from "~/db/schema";
-import { setDeliveryAddress, signUpCustomer, signUpVendor } from "~/modules/accounts";
+import {
+  setDeliveryAddress,
+  signUpCustomer,
+  signUpVendor,
+  type DeliveryAddress,
+} from "~/modules/accounts";
 import type { CalendarDate } from "~/modules/calendar";
 import { addProduct, type NewProduct } from "~/modules/catalogue";
 import { listCustomerSubscriptions, subscribe } from "~/modules/subscriptions";
@@ -11,17 +16,17 @@ import type { MarketplaceDatabase } from "~/db/database";
 export { freshDatabase } from "~/db/fresh-database";
 
 export const homeAddress = {
-  street: "12 Long Street",
-  suburb: "Gardens",
-  city: "Cape Town",
-  postalCode: "8001",
-};
+  street: "12 Main Street",
+  suburb: "Howick West",
+  town: "Howick",
+  postalCode: "3290",
+} satisfies DeliveryAddress;
 
 /** Signs a Customer up with a Delivery Address. Returns their Account id. */
 export async function addCustomer(
   database: MarketplaceDatabase,
   email: string,
-  address = homeAddress,
+  address: DeliveryAddress = homeAddress,
 ): Promise<number> {
   const result = await signUpCustomer(database, { email, password: "a-good-password" });
   if (!result.ok) throw new Error(`signing up ${email} failed`);
@@ -91,4 +96,20 @@ export async function addSubscription(
   // The newest Subscription is the one just made.
   const all = await listCustomerSubscriptions(database, customerId);
   return Math.max(...all.map((s) => s.id));
+}
+
+/**
+ * Turns a Customer's Delivery Address into one saved before Towns: no Town,
+ * and the city they typed then. Only the database can make one now.
+ */
+export async function makeAddressPreTowns(
+  database: MarketplaceDatabase,
+  customerId: number,
+  city = "Howick, KZN",
+): Promise<void> {
+  await database
+    .update(schema.deliveryAddresses)
+    .set({ town: null, city })
+    .where(eq(schema.deliveryAddresses.accountId, customerId))
+    .run();
 }

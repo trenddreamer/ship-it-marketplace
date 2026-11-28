@@ -1,9 +1,11 @@
 import { data, Form, redirect } from "react-router";
 import { z } from "zod";
 import { requireAccount } from "~/accounts.server";
+import { SelectField } from "~/components/select-field";
 import { TextField } from "~/components/text-field";
 import { db } from "~/db/client.server";
 import { deliveryAddressSchema, findDeliveryAddress, setDeliveryAddress } from "~/modules/accounts";
+import { towns } from "~/modules/accounts/client";
 import { subscribeSchema } from "~/modules/subscriptions";
 import type { Route } from "./+types/delivery-address";
 
@@ -41,6 +43,8 @@ export async function action({ request }: Route.ActionArgs) {
 
 export default function DeliveryAddressPage({ loaderData, actionData }: Route.ComponentProps) {
   const { address, subscribing } = loaderData;
+  // Saved before Towns: the Customer is asked to choose one.
+  const needsTown = address !== null && address.town === null;
   const errors: Partial<Record<keyof z.infer<typeof deliveryAddressSchema>, string[]>> =
     actionData?.fieldErrors ?? {};
   return (
@@ -50,6 +54,12 @@ export default function DeliveryAddressPage({ loaderData, actionData }: Route.Co
         {subscribing && !address ? "Before you subscribe, tell us where to deliver. " : ""}
         All your Subscriptions are delivered here.
       </p>
+      {needsTown ? (
+        <p className="mt-4 rounded border border-line-strong p-3">
+          {subscribing ? "Before you subscribe, choose" : "Choose"} the Town you live in. Vendors
+          deliver by Town.
+        </p>
+      ) : null}
       <Form method="post" className="mt-6 space-y-4">
         <TextField
           label="Street address"
@@ -65,12 +75,14 @@ export default function DeliveryAddressPage({ loaderData, actionData }: Route.Co
           defaultValue={address?.suburb}
           errors={errors.suburb}
         />
-        <TextField
-          label="City or town"
-          name="city"
+        <SelectField
+          label="Town"
+          name="town"
+          options={towns}
+          placeholder="Choose your Town"
           autoComplete="address-level2"
-          defaultValue={address?.city}
-          errors={errors.city}
+          defaultValue={address?.town ?? undefined}
+          errors={errors.town}
         />
         <TextField
           label="Postal code"

@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { deliveryAddresses } from "~/db/schema";
+import { deliveryAddresses, towns, type Town } from "~/db/schema";
 import type { MarketplaceDatabase } from "~/db/database";
 
 function line(missing: string) {
@@ -11,19 +11,35 @@ function line(missing: string) {
     .max(120, { error: "Keep it to 120 characters." });
 }
 
-/** The Delivery Address form: every line is needed, the postal code is 4 digits. */
+/**
+ * The Delivery Address form: every line is needed, the Town is one the
+ * Marketplace serves, and the postal code is 4 digits.
+ */
 export const deliveryAddressSchema = z.object({
   street: line("Enter the street address."),
   suburb: line("Enter the suburb."),
-  city: line("Enter the city or town."),
+  town: z.enum(towns, { error: "Choose your Town." }),
   postalCode: z
     .string()
     .trim()
     .regex(/^\d{4}$/, { error: "Enter the 4-digit postal code." }),
 });
 
-/** Where a Customer's Deliveries are sent. */
+/** Where a Customer's Deliveries are sent, as the Customer gives it. */
 export type DeliveryAddress = z.infer<typeof deliveryAddressSchema>;
+
+/**
+ * A Delivery Address as it is saved. One saved before Towns has no Town
+ * (`town` is null) and keeps the city the Customer typed then; since Towns,
+ * `city` is the chosen Town.
+ */
+export interface SavedDeliveryAddress {
+  street: string;
+  suburb: string;
+  town: Town | null;
+  city: string;
+  postalCode: string;
+}
 
 /**
  * Sets a Customer's Delivery Address, replacing the one they had: each
@@ -34,10 +50,12 @@ export async function setDeliveryAddress(
   customerId: number,
   address: DeliveryAddress,
 ): Promise<void> {
+  // `city` is NOT NULL and no longer asked for: it holds the Town.
+  const saved = { ...address, city: address.town };
   await database
     .insert(deliveryAddresses)
-    .values({ accountId: customerId, ...address })
-    .onConflictDoUpdate({ target: deliveryAddresses.accountId, set: address })
+    .values({ accountId: customerId, ...saved })
+    .onConflictDoUpdate({ target: deliveryAddresses.accountId, set: saved })
     .run();
 }
 
@@ -45,11 +63,12 @@ export async function setDeliveryAddress(
 export async function findDeliveryAddress(
   database: MarketplaceDatabase,
   customerId: number,
-): Promise<DeliveryAddress | null> {
+): Promise<SavedDeliveryAddress | null> {
   const row = await database
     .select({
       street: deliveryAddresses.street,
       suburb: deliveryAddresses.suburb,
+      town: deliveryAddresses.town,
       city: deliveryAddresses.city,
       postalCode: deliveryAddresses.postalCode,
     })

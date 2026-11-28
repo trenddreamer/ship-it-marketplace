@@ -28,7 +28,9 @@ export function deliveryAndPriceSteps() {
     await expect(due).toHaveCount(1);
     await expect(due).toContainText("Rooibos chai (100 g)");
     await expect(due).toContainText(`Due ${johannesburgTomorrow()}`);
-    await expect(due).toContainText(`To ${newCustomer.email}, 40 Bree Street, Gardens, Cape Town`);
+    await expect(due).toContainText(
+      `To ${newCustomer.email}, 40 Main Street, Howick West, Hilton, 3290`,
+    );
     await expect(due).toContainText("R 65,50");
   });
 

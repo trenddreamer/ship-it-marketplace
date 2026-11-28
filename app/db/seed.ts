@@ -24,6 +24,7 @@ import {
   signUpCustomer,
   signUpVendor,
   type Account,
+  type DeliveryAddress,
   type SignUpResult,
 } from "~/modules/accounts";
 import { addProduct, type NewProduct } from "~/modules/catalogue";
@@ -40,11 +41,11 @@ import {
 
 const demoCustomer = { email: "customer@ship-it.test", password: "customer-password" };
 const demoVendorPassword = "vendor-password";
-const demoCustomerAddress = {
-  street: "27 Kloof Street",
-  suburb: "Gardens",
-  city: "Cape Town",
-  postalCode: "8001",
+const demoCustomerAddress: DeliveryAddress = {
+  street: "27 Dennis Shepstone Drive",
+  suburb: "Hilton Gardens",
+  town: "Hilton",
+  postalCode: "3245",
 };
 /** The demo Customer's Subscriptions, to seeded Products of approved Vendors. */
 const demoSubscriptions: { productName: string; deliverySchedule: DeliverySchedule }[] = [
