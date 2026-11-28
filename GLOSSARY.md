@@ -1,11 +1,11 @@
 # ship-it-marketplace
 
-The Marketplace, where people find Vendors and subscribe to what they sell.
+The Marketplace, where households in the KZN Midlands subscribe to food and drink from local producers.
 
 ## Language
 
 **Marketplace**:
-The product this repo builds, where people find Vendors and subscribe to what they sell.
+The product this repo builds, where people in the KZN Midlands find local food and drink producers and subscribe to what they make. Where it's going is in `DIRECTION.md`.
 _Avoid_: App, store, test app
 
 **Home repo**:
@@ -31,15 +31,15 @@ A person who runs the Marketplace, including deciding which Vendors are approved
 _Avoid_: Operator, moderator, staff, owner
 
 **Customer**:
-A person who uses the Marketplace to find Vendors and subscribe to their Products, whether or not they currently have any Subscriptions.
+A person who uses the Marketplace to find Vendors and subscribe to, or buy, their Products, whether or not they currently have any Subscriptions.
 _Avoid_: Subscriber, buyer, user
 
 **Vendor**:
-A business that sells Products through the Marketplace. A Vendor signs up themselves, an Admin approves or rejects them, and only an approved Vendor's Products appear to Customers.
+A Midlands producer that sells, through the Marketplace, the food or drink it makes, grows or raises itself. A Vendor signs up themselves, an Admin approves or rejects them, and only an approved Vendor's Products appear to Customers. An Admin approves a Vendor that is based in the Midlands and sells what it produces, and rejects a reseller.
 _Avoid_: Seller, merchant, supplier
 
 **Product**:
-A physical good a Vendor sells, delivered on a schedule.
+A food or drink a Vendor makes, grows or raises, and sells through the Marketplace.
 _Avoid_: Item, offering, listing
 
 **Subscription**:
@@ -51,11 +51,11 @@ How often a Product is delivered under a Subscription: weekly, every two weeks o
 _Avoid_: Frequency, cadence, interval
 
 **Delivery**:
-One shipment of a Product to a Customer under a Subscription. A Delivery is due on its scheduled date and shipped once the Vendor marks it so; the Customer is charged only when it is shipped. When a Delivery falls due it records the Price it will be charged, which is the old Price if it falls due inside a Notice Period.
-_Avoid_: Shipment, order, box
+One handover of a Product to a Customer, under a Subscription or as a One-off Delivery: delivered to the Customer's Delivery Address, or collected at a Collection Point. A Delivery is due on its scheduled date and handed over once the Vendor marks it so; the Customer is charged only when it is handed over. When a Delivery falls due it records the Price it will be charged, which is the old Price if it falls due inside a Notice Period.
+_Avoid_: Shipment, collection, order, box
 
 **Charge**:
-What a Customer pays for one shipped Delivery: the Price the Delivery recorded, on the day the Vendor marked it shipped. A Delivery gets exactly one Charge, at the moment it is marked shipped. Payments are simulated, so a Charge never fails and is never refunded. The Vendor earns the whole Charge.
+What a Customer pays for one Delivery that was handed over: the Price the Delivery recorded, on the day the Vendor marked it handed over. A Delivery gets exactly one Charge, at the moment it is marked handed over. Payments are simulated, so a Charge never fails and is never refunded. The Vendor earns the whole Charge.
 _Avoid_: Payment, transaction, invoice
 
 **Notice Period**:
@@ -71,9 +71,21 @@ The place inside the Marketplace where someone reads their Notifications. Custom
 _Avoid_: Mailbox, feed, notification centre
 
 **Delivery Address**:
-Where a Customer's Deliveries are sent. Each Customer has one, used for all their Subscriptions.
+Where a Customer's delivered Deliveries are sent. Each Customer has one, in a Town, used for all their Subscriptions.
 _Avoid_: Shipping address, destination
 
 **Price**:
 What a Customer is charged for each Delivery of a Product. A Product has one Price, whatever Delivery Schedule the Customer picks. When a Vendor changes a Price, every Customer subscribed to that Product is notified, and the new Price applies to their Subscriptions.
 _Avoid_: Cost, fee, rate
+
+**Collection Point**:
+A place and day where a Vendor hands over Deliveries for Customers to collect: its shop, its farm gate or its stall at a market. A Vendor may offer delivery, Collection Points, or both.
+_Avoid_: Pickup point, depot, market (a market is where a Collection Point may be)
+
+**Town**:
+One of the places the Marketplace serves: Howick, Hilton, Merrivale, Nottingham Road, Mooi River, Balgowan, Lidgetton, Curry's Post, Rosetta, Dargle and Pietermaritzburg. A Vendor that delivers picks the Towns it delivers to, and a Customer sees delivery from a Vendor only if it reaches the Customer's Town.
+_Avoid_: Area, region, suburb, zone
+
+**One-off Delivery**:
+A single Delivery of one Product that a Customer buys without subscribing, for a date they choose. It is handed over and charged like any other Delivery, at the Product's Price when it was bought: the Notice Period protects only Subscriptions.
+_Avoid_: Order, purchase, one-off order
