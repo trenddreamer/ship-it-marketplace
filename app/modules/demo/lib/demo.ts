@@ -4,7 +4,7 @@ import { defaultAdmin, demoCustomer, demoVendorPassword, demoVendors } from "../
 
 /** The banner every page in the main layout shows in demo mode. */
 export const demoBanner =
-  "Demo: seeded sample data. Nothing here is real, and nothing is charged or delivered. Other visitors use it too, so things may change.";
+  "Demo: seeded sample data. Nothing here is real, and nothing is charged or delivered.";
 
 /** What the sign-up pages say, and their actions answer, in demo mode. */
 export const signUpsOffMessage =

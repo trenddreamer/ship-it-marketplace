@@ -108,7 +108,7 @@ describe("an Admin's stored password", () => {
 describe("what the demo says", () => {
   it("marks every page as a demo of shared sample data", () => {
     expect(demoBanner).toBe(
-      "Demo: seeded sample data. Nothing here is real, and nothing is charged or delivered. Other visitors use it too, so things may change.",
+      "Demo: seeded sample data. Nothing here is real, and nothing is charged or delivered.",
     );
   });
 
