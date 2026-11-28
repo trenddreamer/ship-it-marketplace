@@ -4,7 +4,7 @@ An approved Vendor adds a Product with a Price and Delivery Schedules; it shows 
 
 ## Starting state
 
-A fresh seed. Signed in as the approved Vendor `coffee@ship-it.test` / `vendor-password` (Cape Town Coffee Roasters, selling espresso and filter). A pending or rejected Vendor has no "Add a Product" link.
+A fresh seed. Signed in as the approved Vendor `coffee@ship-it.test` / `vendor-password` (Cape Town Coffee Roasters, selling espresso and filter). A pending Vendor can add Products too, which Customers don't see until an Admin approves the Vendor (as the journey's pending Vendor does); a rejected Vendor can't.
 
 ## Route
 
@@ -41,6 +41,6 @@ Screenshot: `vendor-add-product.png`.
 - No Delivery Schedule ticked: the form stays, with "Pick at least one Delivery Schedule." (`find role checkbox --name` doesn't work in agent-browser; use `find label ... check --exact`.)
 - A negative or non-numeric Price: "Enter the Price in rand ..." and the form stays.
 - `find label Name` without `--exact` can match more than the Name field; keep `--exact`.
-- Signed in as a pending or rejected Vendor: no "Add a Product" link, and `/vendor/products/new` answers 403.
+- Signed in as a rejected Vendor (`honey@ship-it.test`): no "Add a Product" link, and `/vendor/products/new` answers 403 (`requireActingVendor` in `app/accounts.server.ts`). A pending Vendor gets the form, but the new Product stays off the home page.
 - No seed data: signing in fails with "Wrong email or password." Run Doctor.
 - Server down: `open` fails with a connection error.
