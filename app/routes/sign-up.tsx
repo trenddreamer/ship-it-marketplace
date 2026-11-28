@@ -7,7 +7,6 @@ import { db } from "~/db/client.server";
 import { demo } from "~/demo.server";
 import { customerSignUpSchema, signUpCustomer } from "~/modules/accounts";
 import { landingPath } from "~/modules/accounts/server";
-import { signUpsOffMessage } from "~/modules/demo";
 import type { Route } from "./+types/sign-up";
 
 export function meta(_: Route.MetaArgs) {
@@ -17,12 +16,12 @@ export function meta(_: Route.MetaArgs) {
 export async function loader({ request }: Route.LoaderArgs) {
   const account = await currentAccount(request);
   if (account) throw redirect(landingPath(account));
-  return { signUpsOff: demo.on ? signUpsOffMessage : null };
+  return { signUpsOff: demo.signUpsOff };
 }
 
 export async function action({ request }: Route.ActionArgs) {
   // In demo mode nobody signs up, even by posting here directly.
-  if (demo.on) return data({ signUpsOff: signUpsOffMessage, fieldErrors: undefined }, 403);
+  if (demo.signUpsOff) return data({ signUpsOff: demo.signUpsOff, fieldErrors: undefined }, 403);
   const parsed = customerSignUpSchema.safeParse(Object.fromEntries(await request.formData()));
   if (!parsed.success) {
     return data({ signUpsOff: null, fieldErrors: z.flattenError(parsed.error).fieldErrors }, 400);

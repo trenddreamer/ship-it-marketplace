@@ -9,7 +9,6 @@ import { demo } from "~/demo.server";
 import { landingPath } from "~/modules/accounts/server";
 import { feedbackTextLength } from "~/modules/feedback";
 import { headerNav } from "~/modules/navigation";
-import { demoBanner as demoBannerText } from "~/modules/demo";
 import { countUnread } from "~/modules/notifications";
 import type { Route } from "./+types/layout";
 import type { action as feedbackAction } from "./feedback";
@@ -22,7 +21,7 @@ import type { action as feedbackAction } from "./feedback";
 export async function loader({ request }: Route.LoaderArgs) {
   const account = await currentAccount(request);
   return {
-    demoBanner: demo.on ? demoBannerText : null,
+    demoBanner: demo.banner,
     account: account && {
       email: account.email,
       kind: account.kind,

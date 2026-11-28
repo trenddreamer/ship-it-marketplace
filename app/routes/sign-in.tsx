@@ -7,7 +7,6 @@ import { db } from "~/db/client.server";
 import { demo } from "~/demo.server";
 import { signIn, signInSchema } from "~/modules/accounts";
 import { landingPath } from "~/modules/accounts/server";
-import { demoSignInAccounts } from "~/modules/demo";
 import type { Route } from "./+types/sign-in";
 
 export function meta(_: Route.MetaArgs) {
@@ -19,7 +18,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (account) throw redirect(landingPath(account));
   // In demo mode, the Accounts a visitor may sign in with. Signing in itself
   // works the same either way.
-  return { demoAccounts: demo.on ? demoSignInAccounts() : null };
+  return { demoAccounts: demo.signInAccounts };
 }
 
 export async function action({ request }: Route.ActionArgs) {

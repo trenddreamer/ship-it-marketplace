@@ -2,18 +2,6 @@ import type { MarketplaceDatabase } from "~/db/database";
 import { adminPasswordIs } from "~/modules/accounts";
 import { defaultAdmin, demoCustomer, demoVendorPassword, demoVendors } from "../accounts";
 
-/** The banner every page in the main layout shows in demo mode. */
-export const demoBanner =
-  "Demo: seeded sample data. Nothing here is real, and nothing is charged or delivered.";
-
-/** What the sign-up pages say, and their actions answer, in demo mode. */
-export const signUpsOffMessage =
-  "Sign-ups are off in this demo. Sign in with one of the demo Accounts instead.";
-
-/** Why every page refuses in demo mode, when the Admin password is still the default. */
-export const demoNotSetUpMessage =
-  "This demo isn't set up yet: the Admin password is still the default.";
-
 /** A demo Account the sign-in page lists, with its published password. */
 export interface DemoAccount {
   label: string;
@@ -22,11 +10,28 @@ export interface DemoAccount {
 }
 
 /**
- * The Accounts a demo visitor may sign in with: the seeded Customer and each
- * Vendor an Admin approved in the seed. Never the Admin, and never a pending
- * or rejected Vendor, so a visitor always lands on a working page.
+ * What the app shows for demo mode. With demo mode off, every field is null
+ * and the app looks and behaves as it would without it.
  */
-export function demoSignInAccounts(): DemoAccount[] {
+export interface Demo {
+  /** The banner above every page in the main layout. */
+  banner: string | null;
+  /** What the sign-up pages say instead of their form, and their actions answer. */
+  signUpsOff: string | null;
+  /** The Accounts the sign-in page lists, in place of its sign-up link. */
+  signInAccounts: DemoAccount[] | null;
+}
+
+const banner =
+  "Demo: seeded sample data. Nothing here is real, and nothing is charged or delivered.";
+
+const signUpsOff = "Sign-ups are off in this demo. Sign in with one of the demo Accounts instead.";
+
+/**
+ * The seeded Customer and each Vendor an Admin approved in the seed, with
+ * their published passwords. Never the Admin.
+ */
+function signInAccounts(): DemoAccount[] {
   const vendors = Object.values(demoVendors)
     .filter((vendor) => vendor.approvalStatus === "approved")
     .map(({ email }) => ({ label: "Vendor", email, password: demoVendorPassword }));
@@ -34,16 +39,20 @@ export function demoSignInAccounts(): DemoAccount[] {
 }
 
 /**
- * Why the app can't serve a demo, or null when it can. With demo mode on, an
- * Admin whose stored password is still the seed's default would let anyone
- * sign in as the Admin, so the demo refuses until the database is reset and
- * seeded again with another ADMIN_PASSWORD. With demo mode off, always null.
+ * Works out demo mode as the app starts. Throws when demo mode is on and an
+ * Admin's stored password is still the seed's default, which would let
+ * anyone sign in as the Admin: the app must not start until the Admin has
+ * another password. The stored hash is checked, not configuration, because
+ * the first Admin's password is hashed once, when it is created.
  */
-export async function demoSetupProblem(
-  database: MarketplaceDatabase,
-  demoMode: boolean,
-): Promise<string | null> {
-  if (!demoMode) return null;
-  if (await adminPasswordIs(database, defaultAdmin.password)) return demoNotSetUpMessage;
-  return null;
+export async function startDemo(database: MarketplaceDatabase, on: boolean): Promise<Demo> {
+  if (!on) return { banner: null, signUpsOff: null, signInAccounts: null };
+  if (await adminPasswordIs(database, defaultAdmin.password)) {
+    throw new Error(
+      `DEMO_MODE is on, but the Admin password is still the default ("${defaultAdmin.password}"). ` +
+        "Set ADMIN_PASSWORD, then reset the database and seed it again (npm run db:reset), " +
+        "so the Admin has another password.",
+    );
+  }
+  return { banner, signUpsOff, signInAccounts: signInAccounts() };
 }

@@ -1,22 +1,18 @@
 // Demo mode (DEMO_MODE=true, see app/config.server.ts), worked out once as
-// the app starts. `demo.on` says whether it's a demo; `demo.problem`, when
-// set, is why every page refuses with a 503 (app/root.tsx). It is logged
-// once per start, so once per cold start on Vercel.
+// the app starts. `demo` holds what the layout, sign-in and sign-up pages
+// show; with demo mode off, all of it is null.
+//
+// With demo mode on and the Admin password still the default, loading this
+// file throws, so the server fails to start and logs why. The server build
+// loads every route module at start-up, and the layout imports this file.
 //
 // It waits for app/accounts.server.ts to create the first Admin, so the
 // Admin exists before its password is checked.
 import { db } from "~/db/client.server";
-import { demoSetupProblem } from "~/modules/demo";
+import { startDemo } from "~/modules/demo";
 import { firstAdminReady } from "./accounts.server";
 import { config } from "./config.server";
 
 await firstAdminReady;
 
-const problem = await demoSetupProblem(db, config.demoMode);
-if (problem) {
-  console.error(
-    `${problem} Every page returns a 503 until it's fixed: reset the demo database, set ADMIN_PASSWORD, and seed it again.`,
-  );
-}
-
-export const demo = { on: config.demoMode, problem };
+export const demo = await startDemo(db, config.demoMode);

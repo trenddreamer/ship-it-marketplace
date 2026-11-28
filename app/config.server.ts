@@ -6,9 +6,9 @@
 // - SESSION_COOKIE_SECURE: "true" to send the session cookie over HTTPS only.
 // - DEMO_MODE: "true" runs the Marketplace as a clearly marked demo: a banner
 //   on every page, sign-ups off, and the demo Accounts listed on the sign-in
-//   page (see app/demo.server.ts). Off by default. With it on, every page
-//   returns a 503 while the stored Admin password is still the default:
-//   reset the database and seed it again with ADMIN_PASSWORD set.
+//   page (see app/demo.server.ts). Off by default. With it on, the app
+//   refuses to start while the stored Admin password is still the default:
+//   set ADMIN_PASSWORD, then reset the database and seed it again.
 // - ADMIN_EMAIL, ADMIN_PASSWORD: the first Admin, created when the app starts
 //   and no Admin exists (see app/accounts.server.ts). Nobody signs up as one.
 // - CRON_SECRET: callers of the daily job's route send it as

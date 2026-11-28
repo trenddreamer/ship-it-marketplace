@@ -1,24 +1,50 @@
 import { describe, expect, it } from "vitest";
 import { freshDatabase } from "~/db/fresh-database";
-import {
-  adminPasswordIs,
-  ensureFirstAdmin,
-  signIn,
-  signUpCustomer,
-  signUpVendor,
-} from "~/modules/accounts";
+import { ensureFirstAdmin, signIn, signUpCustomer, signUpVendor } from "~/modules/accounts";
 import { defaultAdmin, demoCustomer, demoVendorPassword, demoVendors } from "../accounts";
-import {
-  demoBanner,
-  demoNotSetUpMessage,
-  demoSetupProblem,
-  demoSignInAccounts,
-  signUpsOffMessage,
-} from "../index";
+import { startDemo } from "../index";
 
-describe("the demo Accounts the sign-in page lists", () => {
-  it("are the seeded Customer and each approved Vendor, with their published passwords", () => {
-    expect(demoSignInAccounts()).toEqual([
+/** A database whose Admin has a password other than the default, as a set-up demo's has. */
+async function setUpDemoDatabase() {
+  const database = await freshDatabase();
+  await ensureFirstAdmin(database, { ...defaultAdmin, password: "a real secret" });
+  return database;
+}
+
+describe("demo mode off", () => {
+  it("shows nothing and refuses nothing, whatever the Admin password", async () => {
+    const database = await freshDatabase();
+    await ensureFirstAdmin(database, defaultAdmin);
+
+    expect(await startDemo(database, false)).toEqual({
+      banner: null,
+      signUpsOff: null,
+      signInAccounts: null,
+    });
+  });
+});
+
+describe("demo mode on", () => {
+  it("marks every page as a demo of sample data", async () => {
+    const demo = await startDemo(await setUpDemoDatabase(), true);
+
+    expect(demo.banner).toBe(
+      "Demo: seeded sample data. Nothing here is real, and nothing is charged or delivered.",
+    );
+  });
+
+  it("turns sign-ups off, sending a would-be sign-up to the demo Accounts", async () => {
+    const demo = await startDemo(await setUpDemoDatabase(), true);
+
+    expect(demo.signUpsOff).toBe(
+      "Sign-ups are off in this demo. Sign in with one of the demo Accounts instead.",
+    );
+  });
+
+  it("lists the seeded Customer and each approved Vendor, with their published passwords", async () => {
+    const demo = await startDemo(await setUpDemoDatabase(), true);
+
+    expect(demo.signInAccounts).toEqual([
       { label: "Customer", email: "customer@ship-it.test", password: "customer-password" },
       { label: "Vendor", email: "karoo@ship-it.test", password: "vendor-password" },
       { label: "Vendor", email: "coffee@ship-it.test", password: "vendor-password" },
@@ -26,17 +52,17 @@ describe("the demo Accounts the sign-in page lists", () => {
     ]);
   });
 
-  it("never include the Admin, or a pending or rejected Vendor", () => {
-    const emails = demoSignInAccounts().map((account) => account.email);
+  it("never lists the Admin", async () => {
+    const demo = await startDemo(await setUpDemoDatabase(), true);
+    const listed = JSON.stringify(demo.signInAccounts);
 
-    expect(emails).not.toContain(defaultAdmin.email);
-    expect(emails).not.toContain(demoVendors.bakery.email);
-    expect(emails).not.toContain(demoVendors.honey.email);
-    expect(JSON.stringify(demoSignInAccounts())).not.toContain(defaultAdmin.password);
+    expect(listed).not.toContain(defaultAdmin.email);
+    expect(listed).not.toContain(defaultAdmin.password);
+    expect(listed).not.toMatch(/admin/i);
   });
 
-  it("sign in with the password listed beside them", async () => {
-    const database = await freshDatabase();
+  it("lists Accounts that sign in with the password beside them", async () => {
+    const database = await setUpDemoDatabase();
     await signUpCustomer(database, demoCustomer);
     await signUpVendor(database, {
       email: demoVendors.karoo.email,
@@ -44,77 +70,38 @@ describe("the demo Accounts the sign-in page lists", () => {
       businessName: "Karoo Free-Range Farm",
       description: "Eggs and meat.",
     });
+    const { signInAccounts } = await startDemo(database, true);
 
-    for (const listed of demoSignInAccounts().slice(0, 2)) {
+    for (const listed of signInAccounts!.slice(0, 2)) {
       const result = await signIn(database, { email: listed.email, password: listed.password });
       expect(result).toMatchObject({ ok: true, account: { email: listed.email } });
     }
   });
+
+  it("starts when there is no Admin at all", async () => {
+    await expect(startDemo(await freshDatabase(), true)).resolves.not.toBeNull();
+  });
 });
 
-describe("the demo setup check", () => {
-  it("refuses a demo whose Admin still has the default password", async () => {
+describe("a demo whose Admin still has the default password", () => {
+  it("refuses to start, saying to set the Admin password", async () => {
     const database = await freshDatabase();
     await ensureFirstAdmin(database, defaultAdmin);
 
-    expect(await demoSetupProblem(database, true)).toBe(
-      "This demo isn't set up yet: the Admin password is still the default.",
+    await expect(startDemo(database, true)).rejects.toThrow(
+      'DEMO_MODE is on, but the Admin password is still the default ("admin-password"). ' +
+        "Set ADMIN_PASSWORD, then reset the database and seed it again (npm run db:reset), " +
+        "so the Admin has another password.",
     );
-    expect(demoNotSetUpMessage).toBe(await demoSetupProblem(database, true));
   });
 
-  it("checks the stored password, so configuring another one later doesn't fool it", async () => {
+  it("still refuses when another password is configured after seeding", async () => {
     const database = await freshDatabase();
     await ensureFirstAdmin(database, defaultAdmin);
     // The Owner sets ADMIN_PASSWORD after the database was seeded: the Admin
     // already exists, so its stored password stays the default.
     await ensureFirstAdmin(database, { ...defaultAdmin, password: "a real secret" });
 
-    expect(await demoSetupProblem(database, true)).toBe(demoNotSetUpMessage);
-  });
-
-  it("lets a demo through once the Admin has another password", async () => {
-    const database = await freshDatabase();
-    await ensureFirstAdmin(database, { ...defaultAdmin, password: "a real secret" });
-
-    expect(await demoSetupProblem(database, true)).toBeNull();
-  });
-
-  it("lets a demo through when there is no Admin at all", async () => {
-    expect(await demoSetupProblem(await freshDatabase(), true)).toBeNull();
-  });
-
-  it("never refuses outside demo mode, whatever the Admin password", async () => {
-    const database = await freshDatabase();
-    await ensureFirstAdmin(database, defaultAdmin);
-
-    expect(await demoSetupProblem(database, false)).toBeNull();
-  });
-});
-
-describe("an Admin's stored password", () => {
-  it("is checked against the hash, not taken from any Customer with the same password", async () => {
-    const database = await freshDatabase();
-    await signUpCustomer(database, { email: "c@ship-it.example", password: defaultAdmin.password });
-
-    expect(await adminPasswordIs(database, defaultAdmin.password)).toBe(false);
-
-    await ensureFirstAdmin(database, { email: "a@ship-it.example", password: "the admin's own" });
-    expect(await adminPasswordIs(database, defaultAdmin.password)).toBe(false);
-    expect(await adminPasswordIs(database, "the admin's own")).toBe(true);
-  });
-});
-
-describe("what the demo says", () => {
-  it("marks every page as a demo of shared sample data", () => {
-    expect(demoBanner).toBe(
-      "Demo: seeded sample data. Nothing here is real, and nothing is charged or delivered.",
-    );
-  });
-
-  it("sends a would-be sign-up to the demo Accounts", () => {
-    expect(signUpsOffMessage).toBe(
-      "Sign-ups are off in this demo. Sign in with one of the demo Accounts instead.",
-    );
+    await expect(startDemo(database, true)).rejects.toThrow("Set ADMIN_PASSWORD");
   });
 });
