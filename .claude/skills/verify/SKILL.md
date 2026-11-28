@@ -57,7 +57,7 @@ tr '\0' '\n' < /proc/$LISTENER/environ | grep -E '^(DATABASE_PATH|PORT)='   # th
 sqlite3 $DATABASE_PATH "select email from accounts order by id"   # the seeded Accounts
 ```
 
-Healthy: the two numbers match, `DATABASE_PATH` is `$RUN/marketplace.db`, and the query lists `customer@ship-it.test`, the five `@ship-it.test` Vendors and `admin@ship-it.test`.  Without `sqlite3`, signing in as `customer@ship-it.test` (Drive) checks the seed instead.
+Healthy: the two numbers match, `DATABASE_PATH` is `$RUN/marketplace.db`, and the query lists `customer@ship-it.test`, the five `@ship-it.test` Vendors and `admin@ship-it.test`. Without `sqlite3`, signing in as `customer@ship-it.test` (Drive) checks the seed instead.
 
 An unusable environment looks like:
 
@@ -88,15 +88,15 @@ $B wait 1000; $B get url        # no longer /sign-in
 
 The seeded Accounts (`app/db/seed.ts`, `e2e/helpers.ts`):
 
-| Account  | Email                   | Password            | Lands on  | State in the seed                                                       |
-| -------- | ----------------------- | ------------------- | --------- | ----------------------------------------------------------------------- |
-| Admin    | `admin@ship-it.test`    | `admin-password`    | `/admin`  | One Vendor awaiting approval: Joburg Craft Bakery                       |
-| Customer | `customer@ship-it.test` | `customer-password` | `/`       | Delivery Address; Subscriptions to eggs, lamb box and espresso          |
-| Vendor   | `coffee@ship-it.test`   | `vendor-password`   | `/vendor` | Approved, Cape Town Coffee Roasters: espresso and filter                |
-| Vendor   | `karoo@ship-it.test`    | `vendor-password`   | `/vendor` | Approved, Karoo Free-Range Farm: eggs, lamb box, boerewors              |
-| Vendor   | `spice@ship-it.test`    | `vendor-password`   | `/vendor` | Approved, Durban Spice Co.: no Products                                 |
-| Vendor   | `bakery@ship-it.test`   | `vendor-password`   | `/vendor` | Pending, Joburg Craft Bakery                                            |
-| Vendor   | `honey@ship-it.test`    | `vendor-password`   | `/vendor` | Rejected, Garden Route Honey                                            |
+| Account  | Email                   | Password            | Lands on  | State in the seed                                              |
+| -------- | ----------------------- | ------------------- | --------- | -------------------------------------------------------------- |
+| Admin    | `admin@ship-it.test`    | `admin-password`    | `/admin`  | One Vendor awaiting approval: Joburg Craft Bakery              |
+| Customer | `customer@ship-it.test` | `customer-password` | `/`       | Delivery Address; Subscriptions to eggs, lamb box and espresso |
+| Vendor   | `coffee@ship-it.test`   | `vendor-password`   | `/vendor` | Approved, Cape Town Coffee Roasters: espresso and filter       |
+| Vendor   | `karoo@ship-it.test`    | `vendor-password`   | `/vendor` | Approved, Karoo Free-Range Farm: eggs, lamb box, boerewors     |
+| Vendor   | `spice@ship-it.test`    | `vendor-password`   | `/vendor` | Approved, Durban Spice Co.: no Products                        |
+| Vendor   | `bakery@ship-it.test`   | `vendor-password`   | `/vendor` | Pending, Joburg Craft Bakery                                   |
+| Vendor   | `honey@ship-it.test`    | `vendor-password`   | `/vendor` | Rejected, Garden Route Honey                                   |
 
 What works with `agent-browser` 0.27, and what doesn't:
 
@@ -110,6 +110,7 @@ What works with `agent-browser` 0.27, and what doesn't:
   ```
 
   Refs change after every navigation: take a new snapshot each time. Or `open` the URL directly, as the journey does (`/?q=chai`).
+
 - **Below the fold**: a `click` on an element outside the viewport can report "Done" and do nothing. Keep the 1280x1600 viewport, or `scrollintoview` first, and check the result.
 - `/sign-in` has a header link and a form button both named "Sign in": click the button, as above.
 - Prices read as `R 210,00` (a non-breaking space, a comma for cents). Match on the Product name or on `210,00`, never the whole string.
