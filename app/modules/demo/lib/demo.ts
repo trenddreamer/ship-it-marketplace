@@ -28,13 +28,16 @@ const banner =
 const signUpsOff = "Sign-ups are off in this demo. Sign in with one of the demo Accounts instead.";
 
 /**
- * The seeded Customer and each Vendor an Admin approved in the seed, with
- * their published passwords. Never the Admin.
+ * The seeded Customer and every seeded Vendor, with their published
+ * passwords. A Vendor an Admin didn't approve in the seed says so in its
+ * label, so a visitor knows what they'll see. Never the Admin.
  */
 function signInAccounts(): DemoAccount[] {
-  const vendors = Object.values(demoVendors)
-    .filter((vendor) => vendor.approvalStatus === "approved")
-    .map(({ email }) => ({ label: "Vendor", email, password: demoVendorPassword }));
+  const vendors = Object.values(demoVendors).map(({ email, approvalStatus }) => ({
+    label: approvalStatus === "approved" ? "Vendor" : `Vendor, ${approvalStatus}`,
+    email,
+    password: demoVendorPassword,
+  }));
   return [{ label: "Customer", ...demoCustomer }, ...vendors];
 }
 

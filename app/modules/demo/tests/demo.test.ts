@@ -41,7 +41,7 @@ describe("demo mode on", () => {
     );
   });
 
-  it("lists the seeded Customer and each approved Vendor, with their published passwords", async () => {
+  it("lists the seeded Customer and every seeded Vendor, with their published passwords", async () => {
     const demo = await startDemo(await setUpDemoDatabase(), true);
 
     expect(demo.signInAccounts).toEqual([
@@ -49,6 +49,8 @@ describe("demo mode on", () => {
       { label: "Vendor", email: "karoo@ship-it.test", password: "vendor-password" },
       { label: "Vendor", email: "coffee@ship-it.test", password: "vendor-password" },
       { label: "Vendor", email: "spice@ship-it.test", password: "vendor-password" },
+      { label: "Vendor, pending", email: "bakery@ship-it.test", password: "vendor-password" },
+      { label: "Vendor, rejected", email: "honey@ship-it.test", password: "vendor-password" },
     ]);
   });
 
