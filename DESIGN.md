@@ -4,7 +4,7 @@ How the Marketplace looks and reads. The Factory's agents follow this file whene
 
 Changing this file is a One-way door. The Designer proposes changes in a PR, and the Owner approves them.
 
-**Status: draft for the Owner.** Two things are open and marked **Owner decides**: the accent (§2) and the mockups' sample content (§11). Everything else follows from What's On, which the Owner has already approved.
+**Status: draft for the Owner.** The Owner chose Honey as the accent on 28 Nov 2026. Still open, and marked **Owner decides**: the mockups' sample content and the header name (§11). Everything else follows from What's On, which the Owner has already approved.
 
 ## 1. The feel
 
@@ -57,10 +57,10 @@ What's On's six category colours (music, art, food…) are **not** carried over.
 | `primary` | `#143628` | `#D3E6CC` | The main button, active tab, selected pill |
 | `on-primary` | `#FFFFFF` | `#0F2A1F` | Text on `primary` |
 | `header` *(new)* | `#143628` | `#0F2A1F` | The pine band at the top of a page |
-| `accent` | see 2.3 | see 2.3 | The one warm thing: the Subscribe button, unread badge |
-| `on-accent` | see 2.3 | see 2.3 | Text on `accent` |
-| `accent-ink` *(new)* | see 2.3 | see 2.3 | Accent-coloured text on `surface` or `raised` |
-| `accent-soft` *(new)* | see 2.3 | see 2.3 | A quiet accent tint behind a tag |
+| `accent` | `#E0A526` | `#E0A526` | The one warm thing: the Subscribe button, unread badge. Honey, §2.3 |
+| `on-accent` | `#0F2A1F` | `#0F2A1F` | Text on `accent` |
+| `accent-ink` *(new)* | `#7A5200` | `#F2C14E` | Accent-coloured text on `surface` or `raised` |
+| `accent-soft` *(new)* | `#FFF1CC` | `#2E2608` | A quiet accent tint behind a tag |
 | `danger` | `#B3261E` | `#FFB4A8` | Error text |
 | `danger-solid` | `#B3261E` | `#C8372A` | Buttons that destroy something |
 | `on-danger` | `#FFFFFF` | `#FFFFFF` | Text on `danger-solid` |
@@ -77,15 +77,13 @@ Rules:
 - Text is always `ink` or `muted`. `accent-ink` is the only coloured text, and only for short tags.
 - The page is never pure white (`surface`), cards are (`raised`). In dark mode the page is the darkest thing and cards lift one step.
 - Dark mode is the same palette turned over: pine-black pages, sage ink, and a **filled** primary button in sage. It is not grey, and not black. The grey values ADR-0001's agent picked are replaced by these; `app/modules/theme/tests/` keeps checking contrast.
-- Contrast (WCAG): every text colour on its background must be at least 4.5:1, every control edge and focus ring 3:1. Measured on the values above: `ink` on `surface` 14.7:1 light and 15.9:1 dark; `muted` on `raised` 6.3:1 light and 7.6:1 dark; `on-primary` on `primary` 13.2:1 light and 11.6:1 dark; `line-strong` on `raised` 4.4:1 light and 3.6:1 dark.
+- Contrast (WCAG): every text colour on its background must be at least 4.5:1, every control edge and focus ring 3:1. Measured on the values above: `ink` on `surface` 14.7:1 light and 15.9:1 dark; `muted` on `raised` 6.3:1 light and 7.6:1 dark; `on-primary` on `primary` 13.2:1 light and 11.6:1 dark; `on-accent` on `accent` 7.0:1; `accent-ink` on `surface` 6.6:1 light and 10.6:1 dark; `line-strong` on `raised` 4.4:1 light and 3.6:1 dark.
 
-### 2.3 The accent (**Owner decides**)
+### 2.3 The accent: Honey
 
-What's On's accent is coral. The Marketplace needs its own, so a Customer can tell the two apart at a glance, and it should say *food*, not *alert*. Two options; both are fully specified so either can be adopted by changing these four rows.
+What's On's accent is coral. The Marketplace has its own, so a Customer can tell the two apart at a glance, and it should say *food*, not *alert*.
 
-![Accent options on a Vendor page: Honey, Marmalade, Marmalade in dark](docs/design/mockup-accents.jpg)
-
-**Option A: Honey (recommended).** Golden, warm, unmistakably food (honey, butter, yolk), and far from both What's On's coral and the error red. It is a *light* fill, so text on it is pine.
+**Honey** is golden, warm, unmistakably food (honey, butter, yolk), and far from both What's On's coral and the error red. It is a *light* fill, so text on it is pine. Marmalade, a burnt orange, was considered and declined by the Owner on 28 Nov 2026.
 
 | Name | Light | Dark |
 | --- | --- | --- |
@@ -95,19 +93,6 @@ What's On's accent is coral. The Marketplace needs its own, so a Customer can te
 | `accent-soft` | `#FFF1CC` | `#2E2608` |
 
 Contrast: `on-accent` on `accent` 7.0:1; `accent-ink` on `surface` 6.6:1 light, on `surface` 10.6:1 dark; on `accent-soft` 6.2:1 light, 9.0:1 dark.
-
-**Option B: Marmalade.** A deep burnt orange: richer and more "farmhouse kitchen", with white text. Closer in family to What's On's coral, so the two siblings look more alike and it's easier to confuse with a warning.
-
-| Name | Light | Dark |
-| --- | --- | --- |
-| `accent` | `#B4530A` | `#F0A15E` |
-| `on-accent` | `#FFFFFF` | `#1A0E03` |
-| `accent-ink` | `#8A3F06` | `#F0A15E` |
-| `accent-soft` | `#FBE9D6` | `#33200F` |
-
-Contrast: `on-accent` on `accent` 5.0:1 light, 9.0:1 dark; `accent-ink` on `surface` 7.2:1 light, 8.4:1 dark; on `accent-soft` 6.3:1 light.
-
-The rest of this file is written so it works with either.
 
 Where the accent appears, and nowhere else:
 
@@ -220,14 +205,13 @@ Pressed: primary and accent go one step darker (pine-950; accent 12% darker) plu
 ## 10. For the Factory and Inspector
 
 - Build from `theme.css`'s names. Adding a colour means adding it to this file first (a One-way door), then to `theme.css`.
-- To adopt this file, a Ticket (not this PR) will: replace `theme.css` values with 2.2 and the chosen accent; add the new names `sunken`, `header`, `accent-ink`, `accent-soft`, `focus`; update the contrast tests in `app/modules/theme/tests/`; add the fonts; restyle the home page, header and Vendor cards. Each is small, two-way and visual only.
+- To adopt this file, a Ticket (not this PR) will: replace `theme.css` values with 2.2 and the Honey accent in 2.3; add the new names `sunken`, `header`, `accent-ink`, `accent-soft`, `focus`; update the contrast tests in `app/modules/theme/tests/`; add the fonts; restyle the home page, header and Vendor cards. Each is small, two-way and visual only.
 - Nothing in this file changes what the Marketplace does. A pattern here that needs new behaviour (a Vendor photo upload, filter pills, a bottom bar) is built under its own Ticket from Lead, and until it exists the current page keeps working.
 - Inspector's checks for UI changes: named colours only, both schemes screenshotted, 320px screenshot, one accent element per screen, fonts as in §3, the words in §8.
 
 ## 11. Open questions for the Owner
 
-1. **Accent:** Honey (recommended) or Marmalade? (§2.3)
-2. **The mockups** use made-up Vendors (Hilltop Bakehouse, Dargle Free-Range Eggs, Nottingham Road Veg Co.) and AI-generated placeholder photos. They show the feel, not real content. The Vendor page mockup is a *forward-looking* pattern: today the Marketplace has no public Vendor page, and Vendors can't yet add photos (DIRECTION priority 6).
-3. **Name in the header:** the mockups say "Marketplace", as the app does now. A fuller name ("Midlands Marketplace") is the Owner's call, not this file's.
+1. **The mockups** use made-up Vendors (Hilltop Bakehouse, Dargle Free-Range Eggs, Nottingham Road Veg Co.) and AI-generated placeholder photos. They show the feel, not real content. The Vendor page mockup is a *forward-looking* pattern: today the Marketplace has no public Vendor page, and Vendors can't yet add photos (DIRECTION priority 6).
+2. **Name in the header:** the mockups say "Marketplace", as the app does now. A fuller name ("Midlands Marketplace") is the Owner's call, not this file's.
 
 — Designer (Marketplace Team)
