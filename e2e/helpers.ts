@@ -103,6 +103,8 @@ export async function addProduct(
   product: { name: string; description: string; price: string; schedules: string[] },
 ) {
   await page.getByRole("link", { name: "Add a Product" }).click();
+  // The Vendor page has fields of its own; fill this form's only once it's open.
+  await expect(page).toHaveURL(/\/vendor\/products\/new$/);
   await page.getByLabel("Name").fill(product.name);
   await page.getByLabel("Description").fill(product.description);
   await page.getByLabel("Price per Delivery (R)").fill(product.price);

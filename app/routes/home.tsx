@@ -1,5 +1,6 @@
 import { Form, Link } from "react-router";
 import { currentAccount } from "~/accounts.server";
+import { HandoverSummary } from "~/components/handover-summary";
 import { db } from "~/db/client.server";
 import { searchQuerySchema, searchVendors } from "~/modules/search";
 import type { Route } from "./+types/home";
@@ -62,6 +63,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <li key={vendor.id} className="rounded-lg border border-line p-6">
               <h2 className="text-xl font-semibold">{vendor.name}</h2>
               {vendor.description && <p className="mt-1 text-muted">{vendor.description}</p>}
+              <HandoverSummary
+                vendorName={vendor.name}
+                delivers={vendor.delivers}
+                collectionPoints={vendor.collectionPoints}
+              />
 
               {vendor.products.length === 0 ? (
                 <p className="mt-4 italic text-muted">No products yet</p>

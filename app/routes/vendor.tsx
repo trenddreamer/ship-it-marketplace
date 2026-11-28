@@ -1,10 +1,12 @@
 import { data, Link, redirect } from "react-router";
+import { z } from "zod";
 import { requireAccount, requireActingVendor } from "~/accounts.server";
 import { ChargeList } from "~/components/charge-list";
 import { DueDeliveries } from "~/components/due-deliveries";
 import { ProductSubscriptions } from "~/components/product-subscriptions";
 import { OfferScheduleForm } from "~/components/offer-schedule-form";
 import { StopLinks } from "~/components/stop-links";
+import { VendorHandover, type HandoverFeedback } from "~/components/vendor-handover";
 import { db } from "~/db/client.server";
 import { formatCalendarDate } from "~/modules/calendar";
 import { listVendorProducts } from "~/modules/catalogue";
@@ -17,7 +19,15 @@ import {
 } from "~/modules/deliveries";
 import { deliveryScheduleLabel } from "~/modules/deliveries/client";
 import { listVendorSubscriptions } from "~/modules/subscriptions";
-import { findVendor, vendorMayAct } from "~/modules/vendors";
+import {
+  changeHandover,
+  findVendor,
+  handoverChangeSchema,
+  handoverIntents,
+  listCollectionPoints,
+  vendorMayAct,
+  type HandoverRefusal,
+} from "~/modules/vendors";
 import { today } from "~/today.server";
 import type { Route } from "./+types/vendor";
 
@@ -38,13 +48,21 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!vendor) throw new Response("Your Vendor wasn't found.", { status: 404 });
   // A rejected Vendor may not act, so it sees only that it was rejected.
   if (!(await vendorMayAct(db, vendor.id))) {
-    return { vendor, products: null, subscriptions: {}, dueDeliveries: [], charges: [] };
+    return {
+      vendor,
+      products: null,
+      collectionPoints: [],
+      subscriptions: {},
+      dueDeliveries: [],
+      charges: [],
+    };
   }
   const byProduct = await listVendorSubscriptions(db, account.vendorId);
   const due = await listVendorDueDeliveries(db, account.vendorId);
   const charges = await listVendorCharges(db, account.vendorId);
   return {
     vendor,
+    collectionPoints: await listCollectionPoints(db, account.vendorId),
     charges: charges.map((charge) => ({
       id: charge.id,
       productName: charge.productName,
@@ -76,10 +94,35 @@ const shipRefusals: Record<ShipRefusal, string> = {
   "already-shipped": "That Delivery was already marked shipped.",
 };
 
-/** Marks one of the Vendor's due Deliveries shipped, today, which charges the Customer. */
+const handoverRefusals: Record<HandoverRefusal, string> = {
+  "no-collection-point":
+    "You can't stop delivering while you have no Collection Point. Add one first, so Customers can still get their Deliveries.",
+  "last-collection-point":
+    "You can't remove your last Collection Point while you don't deliver. Start delivering or add another Collection Point first.",
+  "collection-point-not-found": "That Collection Point isn't one of yours.",
+};
+
+/**
+ * Changes how the Vendor hands over Deliveries, when the form says so (its
+ * `intent`). Otherwise marks one of the Vendor's due Deliveries shipped,
+ * today, which charges the Customer.
+ */
 export async function action({ request }: Route.ActionArgs) {
   const account = await requireActingVendor(request);
-  const parsed = shipDeliverySchema.safeParse(Object.fromEntries(await request.formData()));
+  const form = Object.fromEntries(await request.formData());
+  if (typeof form.intent === "string" && handoverIntents.includes(form.intent)) {
+    const change = handoverChangeSchema.safeParse(form);
+    if (!change.success) {
+      const fieldErrors = z.flattenError(change.error)
+        .fieldErrors as HandoverFeedback["fieldErrors"];
+      return data({ handover: { fieldErrors } satisfies HandoverFeedback }, 400);
+    }
+    const result = await changeHandover(db, account.vendorId, change.data, today());
+    if (result.ok) return redirect("/vendor");
+    const handoverError = handoverRefusals[result.error];
+    return data({ handover: { handoverError } satisfies HandoverFeedback }, 409);
+  }
+  const parsed = shipDeliverySchema.safeParse(form);
   if (!parsed.success) return data({ formError: "Pick a Delivery to mark shipped." }, 400);
   const result = await shipDelivery(db, account.vendorId, parsed.data.deliveryId, today());
   if (result.ok) return redirect("/vendor");
@@ -87,7 +130,7 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function VendorPage({ loaderData, actionData }: Route.ComponentProps) {
-  const { vendor, products, subscriptions, dueDeliveries, charges } = loaderData;
+  const { vendor, products, collectionPoints, subscriptions, dueDeliveries, charges } = loaderData;
   if (!products) {
     return (
       <main className="mx-auto max-w-3xl p-8">
@@ -147,7 +190,16 @@ export default function VendorPage({ loaderData, actionData }: Route.ComponentPr
         )}
       </section>
 
-      <DueDeliveries deliveries={dueDeliveries} formError={actionData?.formError} />
+      <VendorHandover
+        delivers={vendor.delivers}
+        collectionPoints={collectionPoints}
+        feedback={actionData && "handover" in actionData ? actionData.handover : undefined}
+      />
+
+      <DueDeliveries
+        deliveries={dueDeliveries}
+        formError={actionData && "formError" in actionData ? actionData.formError : undefined}
+      />
 
       <section aria-labelledby="charges-heading" className="mt-8">
         <h2 id="charges-heading" className="text-xl font-semibold">

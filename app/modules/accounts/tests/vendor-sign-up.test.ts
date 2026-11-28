@@ -32,6 +32,7 @@ describe("signing up as a Vendor", () => {
       name: "Karoo Farm",
       description: "Free-range eggs from Graaff-Reinet.",
       approvalStatus: "pending",
+      delivers: true,
     });
     expect(await listApprovedVendors(database)).toEqual([]);
   });

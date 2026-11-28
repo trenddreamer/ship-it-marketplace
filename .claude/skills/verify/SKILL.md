@@ -185,6 +185,7 @@ Vendors:
 - [vendor-delivery-schedules.md](./features/vendor-delivery-schedules.md): a Vendor offers a Product on another Delivery Schedule, and stops one.
 - [vendor-stop-selling.md](./features/vendor-stop-selling.md): a Vendor stops selling a Product, which cancels its Subscriptions.
 - [vendor-mark-shipped.md](./features/vendor-mark-shipped.md): a Vendor marks a due Delivery shipped.
+- [vendor-collection-points.md](./features/vendor-collection-points.md): a Vendor adds and removes Collection Points and turns delivery off and on; Customers see how it hands over.
 
 Customers:
 

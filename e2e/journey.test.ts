@@ -15,6 +15,7 @@ import { subscribingSteps } from "./journey/3-subscribing";
 import { deliveryAndPriceSteps } from "./journey/4-deliveries-and-prices";
 import { feedbackSteps } from "./journey/5-feedback";
 import { themeSteps } from "./journey/6-theme";
+import { collectionPointSteps } from "./journey/7-collection-points";
 
 test.describe.serial("Marketplace journey", () => {
   visitorAndAccountSteps();
@@ -23,4 +24,5 @@ test.describe.serial("Marketplace journey", () => {
   deliveryAndPriceSteps();
   feedbackSteps();
   themeSteps();
+  collectionPointSteps();
 });
