@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deliveryAddressLine, towns } from "../client";
+import { customerDeliveryAddressLine, deliveryAddressLine, towns } from "../client";
 import {
   deliveryAddressSchema,
   deliveryAddressStatus,
@@ -188,6 +188,23 @@ describe("a Delivery Address on one line", () => {
   it("shows the Town, not the city, once there is one", () => {
     expect(deliveryAddressLine({ ...home, town: "Hilton", city: "Old Hilton" })).toContain(
       ", Hilton, ",
+    );
+  });
+});
+
+describe("a Delivery Address on one line, as its Customer sees it", () => {
+  it("names the street, suburb, Town and postal code, in that order", () => {
+    expect(customerDeliveryAddressLine({ ...home, city: "Howick" })).toBe(
+      "12 Main Street, Howick West, Howick, 3290",
+    );
+  });
+
+  it("never shows the free-text city, even for an address saved before Towns", () => {
+    expect(customerDeliveryAddressLine({ ...home, town: null, city: "Howick, KZN" })).toBe(
+      "12 Main Street, Howick West, 3290",
+    );
+    expect(customerDeliveryAddressLine({ ...home, town: "Hilton", city: "Old Hilton" })).toBe(
+      "12 Main Street, Howick West, Hilton, 3290",
     );
   });
 });

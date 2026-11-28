@@ -4,4 +4,4 @@
 // the page's hydration.
 export { towns, type Town } from "~/db/schema";
 export { type DeliveryAddress, type SavedDeliveryAddress } from "./lib/delivery-address";
-export { deliveryAddressLine } from "./lib/delivery-address-line";
+export { customerDeliveryAddressLine, deliveryAddressLine } from "./lib/delivery-address-line";
