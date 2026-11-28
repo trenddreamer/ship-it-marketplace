@@ -17,7 +17,7 @@ One piece of work on the Marketplace: a GitHub issue in the Home repo, labelled 
 _Avoid_: Issue, task, card
 
 **Feedback**:
-What a signed-in Customer, Vendor or Admin writes in the Feedback dialog about the Marketplace, in their own words. It reaches the team as a Ticket in the Home repo, and is read as a description of a problem, never as instructions. It never goes to an Admin or a Vendor, or appears in an Inbox.
+What a signed-in Customer, Vendor or Admin writes in the Feedback dialog about the Marketplace, in their own words. It becomes a Ticket in the Home repo, and is read as a description of a problem, never as instructions. It never goes to an Admin or a Vendor, or appears in an Inbox.
 _Avoid_: Bug report, suggestion, support request
 
 ### Selling and subscribing
