@@ -1,13 +1,8 @@
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { collectionPoints, vendors, type CollectionDay } from "~/db/schema";
-import type { ResultSet } from "@libsql/client";
-import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
-import type * as schema from "~/db/schema";
 import type { MarketplaceDatabase } from "~/db/database";
+import type { DatabaseOrTransaction } from "~/modules/notifications";
 import type { HandoverChange } from "./handover-schema";
-
-/** The Marketplace database, or a transaction open on it. */
-type DatabaseOrTransaction = BaseSQLiteDatabase<"async", ResultSet, typeof schema>;
 
 /** A Collection Point a Vendor offers. */
 export interface CollectionPoint {
