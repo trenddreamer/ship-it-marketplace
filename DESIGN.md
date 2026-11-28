@@ -4,7 +4,7 @@ How the Marketplace looks and reads. The Factory's agents follow this file whene
 
 Changing this file is a One-way door. The Designer proposes changes in a PR, and the Owner approves them.
 
-**Status: draft for the Owner.** The Owner chose Honey as the accent on 28 Nov 2026. Still open, and marked **Owner decides**: the mockups' sample content and the header name (§11). Everything else follows from What's On, which the Owner has already approved.
+**Status: approved by the Owner on 28 Nov 2026.** Honey is the accent. The name in the header is **Midlands Marketplace**.
 
 ## 1. The feel
 
@@ -17,6 +17,8 @@ The Marketplace is a sibling of [Midlands What's On](https://midlandsevents.co.z
 - **Trustworthy.** Plain words, clear prices, nothing that moves when you try to tap it, text that is always readable.
 
 What's On and the Marketplace must read as two products from one house. When in doubt, copy What's On.
+
+The wordmark, on every page, is **Midlands Marketplace**: Display 700, 14px, in the pine header band, with the 10px Honey sun-dot to its left. The Owner chose this name on 28 Nov 2026.
 
 ![The home page, light and dark](docs/design/mockup-home.jpg)
 ![A Vendor's page, light and dark](docs/design/mockup-vendor.jpg)
@@ -147,8 +149,8 @@ Nothing under 12px. No italics for emphasis and no all-caps. Titles are sentence
 
 ## 6. Layout and navigation
 
-- **Home page (Vendors):** pine header band (wordmark with sun-dot, theme and menu icons, one title, one sentence), then a pine filter bar of white pills (Town, Delivery or Collection Point, Product kind), then "Vendors near you" and the cards. What's On's sticky filter bar, 44px pills and `Free`-style toggles are the model.
-- **Signed-in pages:** a compact 56px `header` bar: wordmark left, icons right (Inbox with badge, account, theme), 44px round icon buttons on a 12%-white fill. It must fit 320px.
+- **Home page (Vendors):** pine header band (the **Midlands Marketplace** wordmark with sun-dot, theme and menu icons, one title, one sentence), then a pine filter bar of white pills (Town, Delivery or Collection Point, Product kind), then "Vendors near you" and the cards. What's On's sticky filter bar, 44px pills and `Free`-style toggles are the model.
+- **Signed-in pages:** a compact 56px `header` bar: the **Midlands Marketplace** wordmark left, icons right (Inbox with badge, account, theme), 44px round icon buttons on a 12%-white fill. It must fit 320px.
 - **Phone bottom bar** (Customer): *Vendors, Subscriptions, Inbox, Account*; Vendor: *Week, Products, Inbox, Account*. 56px, `raised`, a 1px `line` top edge, labels 11px/600, active in `ink`, others `muted`. Fixed; pages leave 80px of room under their content, which the Feedback button already requires.
 - **The Subscribe bar:** on a Vendor's or Product's page a fixed bottom bar holds the one accent button. Prefer it to a button buried in the page.
 - One column, one primary action per screen.
@@ -209,9 +211,10 @@ Pressed: primary and accent go one step darker (pine-950; accent 12% darker) plu
 - Nothing in this file changes what the Marketplace does. A pattern here that needs new behaviour (a Vendor photo upload, filter pills, a bottom bar) is built under its own Ticket from Lead, and until it exists the current page keeps working.
 - Inspector's checks for UI changes: named colours only, both schemes screenshotted, 320px screenshot, one accent element per screen, fonts as in §3, the words in §8.
 
-## 11. Open questions for the Owner
+## 11. Notes
 
-1. **The mockups** use made-up Vendors (Hilltop Bakehouse, Dargle Free-Range Eggs, Nottingham Road Veg Co.) and AI-generated placeholder photos. They show the feel, not real content. The Vendor page mockup is a *forward-looking* pattern: today the Marketplace has no public Vendor page, and Vendors can't yet add photos (DIRECTION priority 6).
-2. **Name in the header:** the mockups say "Marketplace", as the app does now. A fuller name ("Midlands Marketplace") is the Owner's call, not this file's.
+The Owner approved this file on 28 Nov 2026: Honey is the accent, and the name in the header is **Midlands Marketplace**.
+
+The mockups use made-up Vendors (Hilltop Bakehouse, Dargle Free-Range Eggs, Nottingham Road Veg Co.) and AI-generated placeholder photos. They show the feel, not real content. The home-page mockup shows the **Midlands Marketplace** wordmark. The Vendor page mockup is a *forward-looking* pattern: today the Marketplace has no public Vendor page, and Vendors can't yet add photos (DIRECTION priority 6).
 
 — Designer (Marketplace Team)
