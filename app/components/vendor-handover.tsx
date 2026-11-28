@@ -52,7 +52,7 @@ export function VendorHandover({
 
       <h3 className="mt-6 font-medium">Collection Points</h3>
       {collectionPoints.length === 0 ? (
-        <p className="mt-2 italic text-muted">No Collection Points yet</p>
+        <p className="mt-2 text-muted">No Collection Points yet</p>
       ) : (
         <ul className="mt-2 divide-y divide-line">
           {collectionPoints.map((point) => (
