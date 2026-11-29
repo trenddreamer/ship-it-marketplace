@@ -16,14 +16,15 @@ import type { action as feedbackAction } from "./feedback";
 // The layout every page sits in: a header with the Account's own links, their
 // Inbox with its unread badge, an account menu and the theme icon, and, for a
 // signed-in Account, the Feedback button. The header fits a 320px phone.
-// In demo mode, a banner above the header says so on every page, and the
-// header offers no Sign up.
+// In demo mode, a banner above the header says so on every page, the header
+// offers no Sign up, and there is no Feedback button.
 // Add things every signed-in page shows to this loader.
 export async function loader({ request }: Route.LoaderArgs) {
   const account = await currentAccount(request);
   return {
     demoBanner: demo.banner,
     signUpsOff: demo.signUpsOff !== null,
+    feedbackOff: demo.feedbackOff !== null,
     account: account && {
       email: account.email,
       kind: account.kind,
@@ -49,7 +50,8 @@ const iconOnly = (state: { isActive: boolean }) =>
   `relative flex rounded-full p-2 hover:bg-line ${shaded(state)}`;
 
 export default function Layout({ loaderData }: Route.ComponentProps) {
-  const { account, demoBanner, signUpsOff } = loaderData;
+  const { account, demoBanner, signUpsOff, feedbackOff } = loaderData;
+  const showFeedback = account !== null && !feedbackOff;
   // Opening the Inbox marks everything in it read, but this loader runs
   // alongside the Inbox's, so it may have counted first. On the Inbox,
   // nothing is unread.
@@ -114,7 +116,7 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
           <ThemeToggle />
         </nav>
       </header>
-      {account ? (
+      {showFeedback ? (
         // Room at the end of every page, so the Feedback button covers nothing.
         <div className="pb-20">
           <Outlet />
@@ -122,7 +124,7 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
       ) : (
         <Outlet />
       )}
-      {account && <Feedback />}
+      {showFeedback && <Feedback />}
     </>
   );
 }
