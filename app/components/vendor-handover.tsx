@@ -2,7 +2,7 @@ import { Form } from "react-router";
 import { Field } from "~/components/field";
 import { FormError, TextField } from "~/components/text-field";
 import type { CollectionPoint } from "~/modules/vendors";
-import { collectionDayLabel, collectionDayOptions } from "~/modules/vendors/client";
+import { collectionDayOptions, collectionDaysLabel } from "~/modules/vendors/client";
 
 /** What the Vendor page's action says back after a change to how it hands over. */
 export interface HandoverFeedback {
@@ -61,7 +61,7 @@ export function VendorHandover({
               <div>
                 <h4 className="font-medium">{point.name}</h4>
                 <p className="text-sm text-muted">{point.place}</p>
-                <p className="text-sm">{collectionDayLabel(point.day)}s</p>
+                <p className="text-sm">{collectionDaysLabel(point.day)}</p>
               </div>
               <Form method="post" className="shrink-0">
                 <input type="hidden" name="intent" value="remove-collection-point" />

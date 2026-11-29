@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { browserUnsafeDependencies } from "~/modules/browser-safety";
-import { collectionDayLabel, collectionDayOptions } from "../client";
+import { collectionDayOptions, collectionDaysLabel } from "../client";
 
 describe("client.ts", () => {
   it("serves the day names a Collection Point shows, Monday first", () => {
-    expect(collectionDayLabel("saturday")).toBe("Saturday");
+    expect(collectionDaysLabel("saturday")).toBe("Saturdays");
     expect(collectionDayOptions).toEqual([
       { value: "monday", label: "Monday" },
       { value: "tuesday", label: "Tuesday" },

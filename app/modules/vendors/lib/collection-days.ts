@@ -10,9 +10,9 @@ const labels: Record<CollectionDay, string> = {
   sunday: "Sunday",
 };
 
-/** A Collection Point's day as people read it, e.g. "Saturday". */
-export function collectionDayLabel(day: CollectionDay): string {
-  return labels[day];
+/** The day a Collection Point is open, every week, as people read it, e.g. "Saturdays". */
+export function collectionDaysLabel(day: CollectionDay): string {
+  return `${labels[day]}s`;
 }
 
 /** The days a Collection Point can be open, Monday first, for a form's options. */

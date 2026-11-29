@@ -1,5 +1,5 @@
 import type { CollectionPoint } from "~/modules/vendors";
-import { collectionDayLabel } from "~/modules/vendors/client";
+import { collectionDaysLabel } from "~/modules/vendors/client";
 
 /**
  * How a Vendor hands over Deliveries, for its card on the home page: a short
@@ -27,7 +27,7 @@ export function HandoverSummary({
         <ul aria-label={`Collection Points of ${vendorName}`} className="mt-1 text-muted">
           {collectionPoints.map((point) => (
             <li key={point.id}>
-              {point.name}, {point.place}: {collectionDayLabel(point.day)}s
+              {point.name}, {point.place}: {collectionDaysLabel(point.day)}
             </li>
           ))}
         </ul>
