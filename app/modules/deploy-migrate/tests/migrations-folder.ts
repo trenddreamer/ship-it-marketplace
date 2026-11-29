@@ -16,7 +16,7 @@ export function journal(): Journal {
 }
 
 function copyWithJournal(entries: Journal["entries"]) {
-  const folder = mkdtempSync(join(tmpdir(), "deploy-migrate-test-"));
+  const folder = mkdtempSync(join(tmpdir(), "migrations-fixture-"));
   cpSync(migrationsFolder, folder, { recursive: true });
   writeFileSync(join(folder, "meta", "_journal.json"), JSON.stringify({ ...journal(), entries }));
   return folder;

@@ -3,11 +3,24 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { destructiveStatements } from "../index";
-import { migrationsFolder, withNewMigration } from "./migrations-folder";
+import { journal, migrationsFolder, withNewMigration } from "./migrations-folder";
 
 describe("migrations only add", () => {
   it("passes on the migrations in the repo", () => {
     expect(destructiveStatements(migrationsFolder)).toEqual([]);
+  });
+
+  it("allows each of the migrations 0000 to 0012, on main before the rule", () => {
+    const before = journal().entries.filter((entry) => entry.idx <= 12);
+    expect(before.map((entry) => entry.tag).at(-1)).toBe("0012_tired_vengeance");
+    const folder = mkdtempSync(join(tmpdir(), "only-adds-"));
+    for (const { tag } of before) writeFileSync(join(folder, `${tag}.sql`), "DROP TABLE `x`;");
+    expect(destructiveStatements(folder)).toEqual([]);
+  });
+
+  it("names the statement without the indentation around it", () => {
+    const found = destructiveStatements(withNewMigration("0013_new", "  DROP TABLE `x`;  "));
+    expect(found).toEqual([{ file: "0013_new.sql", line: 1, text: "DROP TABLE `x`;" }]);
   });
 
   it("allows the migrations that were on main before the rule, by name", () => {

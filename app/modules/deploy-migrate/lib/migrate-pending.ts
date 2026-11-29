@@ -64,7 +64,7 @@ export async function migratePending(
       log(`Applied ${entry.tag}.`);
     }
   } finally {
-    rmSync(workspace, { recursive: true, force: true });
+    rmSync(workspace, { recursive: true });
   }
   return applied;
 }

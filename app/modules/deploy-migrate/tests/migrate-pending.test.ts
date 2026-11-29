@@ -1,3 +1,6 @@
+import { mkdtempSync, readdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createClient } from "@libsql/client";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/libsql";
@@ -17,6 +20,20 @@ async function columns(database: ReturnType<typeof emptyDatabase>, table: string
 }
 
 describe("migratePending", () => {
+  it("leaves no working folders behind, whether it succeeds or fails", async () => {
+    const broken = withNewMigration("0013_broken", "ALTER TABLE `no_such_table` ADD `x` text;");
+    const privateTmp = mkdtempSync(join(tmpdir(), "migrate-pending-tmp-"));
+    vi.stubEnv("TMPDIR", privateTmp);
+    try {
+      await migratePending(emptyDatabase(), migrationsFolder, () => {});
+      await expect(migratePending(emptyDatabase(), broken, () => {})).rejects.toThrow();
+      expect(tmpdir()).toBe(privateTmp);
+      expect(readdirSync(privateTmp)).toEqual([]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("applies every migration to an empty database, naming each", async () => {
     const database = emptyDatabase();
     const log = vi.fn<(message: string) => void>();
@@ -69,9 +86,10 @@ describe("migratePending", () => {
     const folder = withNewMigration("0013_broken", "ALTER TABLE `no_such_table` ADD `x` text;");
     const log = vi.fn<(message: string) => void>();
 
-    await expect(migratePending(database, folder, log)).rejects.toThrow(
-      /^Migration 0013_broken failed: .*no_such_table/,
-    );
+    const failure = await migratePending(database, folder, log).catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(Error);
+    expect((failure as Error).message).toMatch(/^Migration 0013_broken failed: .*no_such_table/);
+    expect((failure as Error).cause).toBeInstanceOf(Error);
     expect(log).toHaveBeenCalledWith("Applied 0012_tired_vengeance.");
     expect(log).not.toHaveBeenCalledWith("Applied 0013_broken.");
     expect(await columns(database, "vendors")).toContain("delivers");
