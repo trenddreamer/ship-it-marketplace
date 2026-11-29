@@ -8,10 +8,16 @@ import {
 } from "react-router";
 
 import { useThemeChoice } from "~/components/theme-toggle";
+import { demo } from "~/demo.server";
+import { refuseUntilSetUp } from "~/modules/demo";
 import { pageTheme } from "~/modules/theme/client";
 import { themeChoiceFromRequest } from "~/modules/theme/server";
 import type { Route } from "./+types/root";
 import "./app.css";
+
+// In demo mode, while the demo isn't set up (its Admin password is still the
+// default), every request, page or not, gets a 503 saying so.
+export const middleware: Route.MiddlewareFunction[] = [refuseUntilSetUp(demo)];
 
 // The theme the visitor picked, so the server renders the page in it and a
 // dark page never flashes light. The header's theme icon reads it too.

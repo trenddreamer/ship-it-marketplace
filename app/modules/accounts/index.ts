@@ -11,7 +11,7 @@ export {
   type SavedDeliveryAddress,
 } from "./lib/delivery-address";
 export { deliveryAddressStatus, type DeliveryAddressStatus } from "./lib/delivery-address-status";
-export { ensureFirstAdmin, type FirstAdmin } from "./lib/first-admin";
+export { adminPasswordIs, ensureFirstAdmin, type FirstAdmin } from "./lib/first-admin";
 export {
   customerSignUpSchema,
   signInSchema,

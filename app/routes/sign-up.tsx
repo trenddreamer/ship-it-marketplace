@@ -1,8 +1,10 @@
 import { data, Form, Link, redirect } from "react-router";
 import { z } from "zod";
 import { currentAccount, startSession } from "~/accounts.server";
+import { SignUpsOff } from "~/components/demo";
 import { TextField } from "~/components/text-field";
 import { db } from "~/db/client.server";
+import { demo } from "~/demo.server";
 import { customerSignUpSchema, signUpCustomer } from "~/modules/accounts";
 import { landingPath } from "~/modules/accounts/server";
 import type { Route } from "./+types/sign-up";
@@ -14,10 +16,12 @@ export function meta(_: Route.MetaArgs) {
 export async function loader({ request }: Route.LoaderArgs) {
   const account = await currentAccount(request);
   if (account) throw redirect(landingPath(account));
-  return null;
+  return { signUpsOff: demo.signUpsOff };
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  // In demo mode nobody signs up, even by posting here directly.
+  if (demo.signUpsOff) return data({ signUpsOff: demo.signUpsOff, fieldErrors: undefined }, 403);
   const parsed = customerSignUpSchema.safeParse(Object.fromEntries(await request.formData()));
   if (!parsed.success) {
     return data({ fieldErrors: z.flattenError(parsed.error).fieldErrors }, 400);
@@ -29,8 +33,12 @@ export async function action({ request }: Route.ActionArgs) {
   return startSession(result.account);
 }
 
-export default function SignUp({ actionData }: Route.ComponentProps) {
+export default function SignUp({ loaderData, actionData }: Route.ComponentProps) {
   const errors: { email?: string[]; password?: string[] } = actionData?.fieldErrors ?? {};
+  // In demo mode the loader always says so, even after a refused post.
+  if (loaderData.signUpsOff) {
+    return <SignUpsOff title="Sign up as a Customer" message={loaderData.signUpsOff} />;
+  }
   return (
     <main className="mx-auto max-w-md p-8">
       <h1 className="text-3xl font-semibold">Sign up as a Customer</h1>
