@@ -11,6 +11,23 @@ async function addCollectionPoint(page: Page, point: { name: string; place: stri
   await page.getByRole("button", { name: "Add Collection Point" }).click();
 }
 
+/**
+ * Adds a Collection Point and waits until the Vendor sees it listed. The add
+ * form empties once the list changes, so typing the next one before then
+ * would be wiped.
+ */
+async function addListedCollectionPoint(
+  page: Page,
+  point: { name: string; place: string; day: string },
+) {
+  await addCollectionPoint(page, point);
+  await expect(
+    page
+      .getByRole("region", { name: "How you hand over" })
+      .getByRole("heading", { level: 4, name: point.name }),
+  ).toBeVisible();
+}
+
 export function collectionPointSteps() {
   test("an existing Vendor delivers, with no Collection Points", async ({ page }) => {
     await page.goto("/");
@@ -34,12 +51,16 @@ export function collectionPointSteps() {
     await addCollectionPoint(page, { name: "   ", place: "Clanwilliam", day: "Saturday" });
     await expect(page.getByText("Give the Collection Point a name.")).toBeVisible();
 
-    await addCollectionPoint(page, {
+    await addListedCollectionPoint(page, {
       name: "Howick farmers' market",
       place: "Howick Falls car park, stall 12",
       day: "Saturday",
     });
-    await addCollectionPoint(page, { name: "Hilton shop", place: "3 Main Road", day: "Tuesday" });
+    await addListedCollectionPoint(page, {
+      name: "Hilton shop",
+      place: "3 Main Road",
+      day: "Tuesday",
+    });
     const points = handover.getByRole("listitem");
     await expect(points.getByRole("heading", { level: 4 })).toHaveText([
       "Howick farmers' market",
