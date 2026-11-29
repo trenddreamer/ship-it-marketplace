@@ -1,6 +1,3 @@
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { createClient } from "@libsql/client";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/libsql";
@@ -8,46 +5,10 @@ import { migrate } from "drizzle-orm/libsql/migrator";
 import { describe, expect, it, vi } from "vitest";
 import * as schema from "~/db/schema";
 import { migratePending } from "../index";
-
-const migrationsFolder = "app/db/migrations";
+import { journal, migrationsFolder, migrationsUpTo, withNewMigration } from "./migrations-folder";
 
 function emptyDatabase() {
   return drizzle({ client: createClient({ url: ":memory:" }), schema });
-}
-
-/** The real migrations folder's journal, as JSON. */
-function journal() {
-  return JSON.parse(readFileSync(join(migrationsFolder, "meta", "_journal.json"), "utf8")) as {
-    entries: { idx: number; when: number; tag: string; breakpoints: boolean }[];
-  };
-}
-
-/** A copy of the real migrations, with journal entries after `lastTag` removed. */
-function migrationsUpTo(lastTag: string) {
-  const folder = mkdtempSync(join(tmpdir(), "migrate-pending-"));
-  cpSync(migrationsFolder, folder, { recursive: true });
-  const all = journal();
-  const end = all.entries.findIndex((entry) => entry.tag === lastTag);
-  writeFileSync(
-    join(folder, "meta", "_journal.json"),
-    JSON.stringify({ ...all, entries: all.entries.slice(0, end + 1) }),
-  );
-  return folder;
-}
-
-/** A copy of the real migrations, plus a new last migration with this SQL. */
-function withNewMigration(tag: string, statements: string) {
-  const folder = mkdtempSync(join(tmpdir(), "migrate-pending-"));
-  cpSync(migrationsFolder, folder, { recursive: true });
-  const all = journal();
-  const last = all.entries.at(-1)!;
-  const entry = { ...last, idx: last.idx + 1, when: last.when + 1000, tag };
-  writeFileSync(join(folder, `${tag}.sql`), statements);
-  writeFileSync(
-    join(folder, "meta", "_journal.json"),
-    JSON.stringify({ ...all, entries: [...all.entries, entry] }),
-  );
-  return folder;
 }
 
 async function columns(database: ReturnType<typeof emptyDatabase>, table: string) {
