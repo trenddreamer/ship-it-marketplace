@@ -2,7 +2,7 @@
 
 The Marketplace, where households in the KZN Midlands subscribe to food and drink from local producers. Its terms are in [GLOSSARY.md](./GLOSSARY.md), and where it's going, its priorities and what it won't do are in [DIRECTION.md](./DIRECTION.md). Read it before building a feature.
 
-Modules are deep modules: see [app/modules/README.md](./app/modules/README.md) before adding or importing one, and follow [CODING_STANDARDS.md](./CODING_STANDARDS.md). Run `npm run check` before committing.
+Modules are deep modules: see [app/modules/README.md](./app/modules/README.md) before adding or importing one, and follow [CODING_STANDARDS.md](./CODING_STANDARDS.md). Anything that shows in the UI, its look and its words, follows [DESIGN.md](./DESIGN.md). Run `npm run check` before committing.
 
 ## Stack and commands
 
