@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "~/db/fresh-database";
 import { ensureFirstAdmin, signIn, signUpCustomer, signUpVendor } from "~/modules/accounts";
 import { defaultAdmin, demoCustomer, demoVendorPassword, demoVendors } from "../accounts";
-import { demoRefusal, refuseUntilSetUp, startDemo } from "../index";
+import { feedback } from "~/db/schema";
+import { giveFeedback, type TrackerIssue } from "~/modules/feedback/server";
+import { demoRefusal, refuseFeedbackWhenOff, refuseUntilSetUp, startDemo } from "../index";
 
 /** A database whose Admin has a password other than the default, as a set-up demo's has. */
 async function setUpDemoDatabase() {
@@ -25,7 +27,13 @@ describe("demo mode off", () => {
     const log = vi.fn<(message: string) => void>();
     const demo = await startDemo(await defaultAdminDatabase(), false, log);
 
-    expect(demo).toEqual({ banner: null, signUpsOff: null, signInAccounts: null, notSetUp: null });
+    expect(demo).toEqual({
+      banner: null,
+      signUpsOff: null,
+      feedbackOff: null,
+      signInAccounts: null,
+      notSetUp: null,
+    });
     expect(demoRefusal(demo)).toBeNull();
     expect(log).not.toHaveBeenCalled();
   });
@@ -47,6 +55,12 @@ describe("demo mode on", () => {
     expect(demo.signUpsOff).toBe(
       "Sign-ups are off in this demo. Sign in with one of the demo Accounts instead.",
     );
+  });
+
+  it("turns Feedback off", async () => {
+    const demo = await startDemo(await setUpDemoDatabase(), true, ignore);
+
+    expect(demo.feedbackOff).toBe("Feedback is off in this demo.");
   });
 
   it("lists the seeded Customer and only the approved Vendors, with their passwords", async () => {
@@ -116,7 +130,12 @@ describe("a demo whose Admin still has the default password", () => {
   it("shows no banner, sign-in list or sign-up message: it shows nothing but the 503", async () => {
     const demo = await startDemo(await defaultAdminDatabase(), true, ignore);
 
-    expect(demo).toMatchObject({ banner: null, signUpsOff: null, signInAccounts: null });
+    expect(demo).toMatchObject({
+      banner: null,
+      signUpsOff: null,
+      feedbackOff: null,
+      signInAccounts: null,
+    });
   });
 
   it("logs why, once, with how to fix it", async () => {
@@ -162,5 +181,68 @@ describe("the middleware every request passes through", () => {
       const response = await refuseUntilSetUp(demo)({}, async () => page);
       expect(response).toBe(page);
     }
+  });
+});
+
+/** What the Feedback route does once past the guard: give this Account's Feedback. */
+async function feedbackGiver() {
+  const database = await freshDatabase();
+  const signedUp = await signUpCustomer(database, demoCustomer);
+  if (!signedUp.ok) throw new Error("the Customer didn't sign up");
+  const { account } = signedUp;
+  const issues: TrackerIssue[] = [];
+  const tracker = {
+    issues,
+    async openIssue(issue: TrackerIssue) {
+      issues.push(issue);
+      return undefined;
+    },
+  };
+  const feedbackRows = () => database.select().from(feedback).all();
+  const give = () =>
+    giveFeedback(database, tracker, {
+      account,
+      text: "The Subscriptions page could show the next Delivery's date.",
+      page: "/subscriptions",
+      commit: "abc1234",
+    });
+  return { feedbackRows, tracker, give };
+}
+
+describe("the Feedback route's guard", () => {
+  it("refuses Feedback in demo mode with a plain 403, storing nothing and opening no issue", async () => {
+    const demo = await startDemo(await setUpDemoDatabase(), true, ignore);
+    const { feedbackRows, tracker, give } = await feedbackGiver();
+
+    const response = await refuseFeedbackWhenOff(demo, give);
+
+    expect(response).toBeInstanceOf(Response);
+    const refusal = response as Response;
+    expect(refusal.status).toBe(403);
+    expect(refusal.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
+    expect(await refusal.text()).toBe("Feedback is off in this demo.");
+    expect(await feedbackRows()).toEqual([]);
+    expect(tracker.issues).toEqual([]);
+  });
+
+  it("refuses before anything else runs, even the sign-in check", async () => {
+    const demo = await startDemo(await setUpDemoDatabase(), true, ignore);
+    const give = vi.fn<() => Promise<Response>>(async () => new Response("signed in?"));
+
+    const response = await refuseFeedbackWhenOff(demo, give);
+
+    expect((response as Response).status).toBe(403);
+    expect(give).not.toHaveBeenCalled();
+  });
+
+  it("gives Feedback as before with demo mode off", async () => {
+    const demo = await startDemo(await defaultAdminDatabase(), false, ignore);
+    const { feedbackRows, tracker, give } = await feedbackGiver();
+
+    const result = await refuseFeedbackWhenOff(demo, give);
+
+    expect(result).toEqual({ kind: "sent" });
+    expect(await feedbackRows()).toHaveLength(1);
+    expect(tracker.issues).toHaveLength(1);
   });
 });

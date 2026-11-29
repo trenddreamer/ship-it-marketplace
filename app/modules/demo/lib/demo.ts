@@ -18,6 +18,11 @@ export interface Demo {
   banner: string | null;
   /** What the sign-up pages say instead of their form, and their actions answer. */
   signUpsOff: string | null;
+  /**
+   * Why Feedback is off: the layout shows no Feedback button, and the
+   * Feedback route answers a 403 with this (see `refuseFeedbackWhenOff`).
+   */
+  feedbackOff: string | null;
   /** The Accounts the sign-in page lists, in place of its sign-up link. */
   signInAccounts: DemoAccount[] | null;
   /**
@@ -27,13 +32,23 @@ export interface Demo {
   notSetUp: string | null;
 }
 
-const off: Demo = { banner: null, signUpsOff: null, signInAccounts: null, notSetUp: null };
+const off: Demo = {
+  banner: null,
+  signUpsOff: null,
+  feedbackOff: null,
+  signInAccounts: null,
+  notSetUp: null,
+};
 
 const banner =
   "Demo: seeded sample data. Nothing here is real, and nothing is charged or delivered. " +
   "Other visitors use it too, so things may change.";
 
 const signUpsOff = "Sign-ups are off in this demo. Sign in with one of the demo Accounts instead.";
+
+// The demo's Accounts are public, and Feedback becomes a Ticket agents act on,
+// so the demo takes no Feedback.
+const feedbackOff = "Feedback is off in this demo.";
 
 const notSetUp = "The demo isn't set up yet: the Admin password is still the default.";
 
@@ -71,7 +86,7 @@ export async function startDemo(
     );
     return { ...off, notSetUp };
   }
-  return { banner, signUpsOff, signInAccounts: signInAccounts(), notSetUp: null };
+  return { banner, signUpsOff, feedbackOff, signInAccounts: signInAccounts(), notSetUp: null };
 }
 
 /**
@@ -90,6 +105,23 @@ export function demoRefusal(demo: Demo): Response | null {
   return new Response(demo.notSetUp, {
     status: 503,
     statusText: "Service Unavailable",
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
+}
+
+/**
+ * The Feedback route's guard: while Feedback is off, `give` never runs, so
+ * nothing is stored and no issue opens, and the answer is a 403 with a plain
+ * message. Otherwise it answers whatever `give` does.
+ */
+export async function refuseFeedbackWhenOff<T>(
+  demo: Demo,
+  give: () => Promise<T>,
+): Promise<T | Response> {
+  if (!demo.feedbackOff) return give();
+  return new Response(demo.feedbackOff, {
+    status: 403,
+    statusText: "Forbidden",
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 }

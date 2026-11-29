@@ -67,4 +67,18 @@ Screenshots: `feedback-before.png`, `feedback.png`, `feedback-visitor.png`.
 - Server down: `open` fails with a connection error (`ERR_CONNECTION_REFUSED`). Check `$RUN/server.log`.
 - `wait --text "Thanks, we're looking at it."` times out: read the dialog. "Write your Feedback in the box." means the text didn't reach the form (the `fill` missed); "Couldn't send your feedback. Try again in a moment." means the Tracker threw: check `$RUN/server.log`.
 - The log has no "Feedback (not sent ..." but a GitHub issue URL shows ("See the issue"): the `FEEDBACK_APP_*` variables were set when the server started, and a real issue opened in the Home repo. Launch again from a shell where Launch's `unset` ran, and tell whoever asked.
-- "Feedback" reports "Element not found": not signed in (visitors have no button).
+- "Feedback" reports "Element not found": not signed in (visitors have no button), or the server runs in demo mode (below).
+
+## In demo mode
+
+With `DEMO_MODE=true` the demo takes no Feedback (`feedbackOff` in `app/modules/demo`). Launch with `DEMO_MODE=true` and an `ADMIN_PASSWORD` other than the default, both for `db:seed` and the server (otherwise every page answers 503). Then no Account, Customer, Vendor or Admin, sees a "Feedback" button, and a post is refused:
+
+```bash
+source $RUN/env; sign_in customer customer@ship-it.test customer-password
+$B snapshot -i -c | grep -c 'button "Feedback"'   # 0
+C=$($B cookies | grep -o '__session=[^ ]*' | head -1)
+curl -s -i -X POST -H "Cookie: $C" -d "text=Ten or more characters." -d "page=/" $URL/feedback
+sqlite3 $DATABASE_PATH "select count(*) from feedback"   # 0
+```
+
+The post answers `HTTP/1.1 403 Forbidden` with the plain-text body `Feedback is off in this demo.`, the `feedback` table stays empty, and `$RUN/server.log` has no "Feedback (not sent".
