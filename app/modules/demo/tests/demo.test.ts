@@ -231,6 +231,7 @@ describe("the Feedback route's guard", () => {
 
     const response = await refuseFeedbackWhenOff(demo, give);
 
+    expect(response).toBeInstanceOf(Response);
     expect((response as Response).status).toBe(403);
     expect(give).not.toHaveBeenCalled();
   });
