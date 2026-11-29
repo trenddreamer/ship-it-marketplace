@@ -51,7 +51,7 @@ const iconOnly = (state: { isActive: boolean }) =>
 
 export default function Layout({ loaderData }: Route.ComponentProps) {
   const { account, demoBanner, signUpsOff, feedbackOff } = loaderData;
-  const feedback = account !== null && !feedbackOff;
+  const showFeedback = account !== null && !feedbackOff;
   // Opening the Inbox marks everything in it read, but this loader runs
   // alongside the Inbox's, so it may have counted first. On the Inbox,
   // nothing is unread.
@@ -116,7 +116,7 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
           <ThemeToggle />
         </nav>
       </header>
-      {feedback ? (
+      {showFeedback ? (
         // Room at the end of every page, so the Feedback button covers nothing.
         <div className="pb-20">
           <Outlet />
@@ -124,7 +124,7 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
       ) : (
         <Outlet />
       )}
-      {feedback && <Feedback />}
+      {showFeedback && <Feedback />}
     </>
   );
 }
