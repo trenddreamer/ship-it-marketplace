@@ -91,6 +91,25 @@ export const productDeliverySchedules = sqliteTable(
   (table) => [primaryKey({ columns: [table.productId, table.deliverySchedule] })],
 );
 
+/**
+ * The Towns the Marketplace serves, in the glossary's words and order. A
+ * Customer's Delivery Address is in one of them.
+ */
+export const towns = [
+  "Howick",
+  "Hilton",
+  "Merrivale",
+  "Nottingham Road",
+  "Mooi River",
+  "Balgowan",
+  "Lidgetton",
+  "Curry's Post",
+  "Rosetta",
+  "Dargle",
+  "Pietermaritzburg",
+] as const;
+export type Town = (typeof towns)[number];
+
 export const accountKinds = ["customer", "vendor", "admin"] as const;
 export type AccountKind = (typeof accountKinds)[number];
 
@@ -120,7 +139,9 @@ export const accounts = sqliteTable(
 
 /**
  * Where a Customer's Deliveries are sent: one per Customer Account, used for
- * all their Subscriptions.
+ * all their Subscriptions. `town` is null only for an address saved before
+ * Towns, whose free-text `city` stands in until the Customer picks a Town.
+ * Since Towns, `city` holds the chosen Town; it is retired in a later change.
  */
 export const deliveryAddresses = sqliteTable("delivery_addresses", {
   accountId: integer("account_id")
@@ -129,6 +150,7 @@ export const deliveryAddresses = sqliteTable("delivery_addresses", {
   street: text("street").notNull(),
   suburb: text("suburb").notNull(),
   city: text("city").notNull(),
+  town: text("town", { enum: towns }),
   postalCode: text("postal_code").notNull(),
 });
 

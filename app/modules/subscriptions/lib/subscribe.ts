@@ -1,6 +1,6 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { priceChanges, subscriptions, type DeliverySchedule } from "~/db/schema";
-import { findAccount, findDeliveryAddress } from "~/modules/accounts";
+import { deliveryAddressStatus, findAccount, findDeliveryAddress } from "~/modules/accounts";
 import { addDays, type CalendarDate } from "~/modules/calendar";
 import { deliveryScheduleLabel } from "~/modules/deliveries/client";
 import type { MarketplaceDatabase } from "~/db/database";
@@ -17,12 +17,17 @@ export type SubscribeResult = { ok: true } | { ok: false; error: SubscribeRefusa
 
 /** Why subscribing was refused. */
 export type SubscribeRefusal =
-  "no-delivery-address" | "product-not-found" | "schedule-not-offered" | "already-subscribed";
+  | "no-delivery-address"
+  | "no-town"
+  | "product-not-found"
+  | "schedule-not-offered"
+  | "already-subscribed";
 
 /**
  * Subscribes a Customer to a Product on one of its Delivery Schedules. The
  * first Delivery is due the day after `today`. Refused, creating nothing,
- * when the Customer has no Delivery Address, when Customers can't see the
+ * when the Customer has no Delivery Address, when it has no Town (saved
+ * before Towns), when Customers can't see the
  * Product, when it doesn't offer the Delivery Schedule, or when the Customer
  * already has an active Subscription to it. The Vendor is notified in the
  * same transaction.
@@ -33,9 +38,9 @@ export async function subscribe(
   pick: NewSubscription,
   today: CalendarDate,
 ): Promise<SubscribeResult> {
-  if (!(await findDeliveryAddress(database, customerId))) {
-    return { ok: false, error: "no-delivery-address" };
-  }
+  const addressStatus = deliveryAddressStatus(await findDeliveryAddress(database, customerId));
+  if (addressStatus === "missing") return { ok: false, error: "no-delivery-address" };
+  if (addressStatus === "needs-town") return { ok: false, error: "no-town" };
   const product = await findSubscribableProduct(database, pick.productId);
   if (!product) return { ok: false, error: "product-not-found" };
   if (!product.deliverySchedules.includes(pick.deliverySchedule)) {

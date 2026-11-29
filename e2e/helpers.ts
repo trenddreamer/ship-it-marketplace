@@ -29,17 +29,17 @@ export const rooibosVendor = { email: "lindiwe@rooibos.test", password: "rooibos
 /** The Customer who signs up in the journey, and where they live. */
 export const newCustomer = { email: "naledi@example.test", password: "naledi-password" };
 export const address = {
-  street: "12 Long Street",
-  suburb: "Gardens",
-  city: "Cape Town",
-  postalCode: "8001",
+  street: "12 Main Street",
+  suburb: "Howick West",
+  town: "Howick",
+  postalCode: "3290",
 };
 
 /** Fills in and saves the Delivery Address form. */
 export async function fillAddress(page: Page, value: typeof address) {
   await page.getByLabel("Street address").fill(value.street);
   await page.getByLabel("Suburb").fill(value.suburb);
-  await page.getByLabel("City or town").fill(value.city);
+  await page.getByLabel("Town").selectOption(value.town);
   await page.getByLabel("Postal code").fill(value.postalCode);
   await page.getByRole("button", { name: "Save Delivery Address" }).click();
 }

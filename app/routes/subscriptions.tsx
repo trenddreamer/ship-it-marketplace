@@ -3,7 +3,7 @@ import { requireAccount } from "~/accounts.server";
 import { FormError } from "~/components/text-field";
 import { db } from "~/db/client.server";
 import { findDeliveryAddress } from "~/modules/accounts";
-import { deliveryAddressLine } from "~/modules/accounts/client";
+import { customerDeliveryAddressLine } from "~/modules/accounts/client";
 import { formatCalendarDate } from "~/modules/calendar";
 import { deliveryScheduleLabel } from "~/modules/deliveries/client";
 import {
@@ -25,7 +25,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const address = await findDeliveryAddress(db, account.id);
   const subscriptions = await listCustomerSubscriptions(db, account.id);
   return {
-    address: address && deliveryAddressLine(address),
+    address: address && customerDeliveryAddressLine(address),
     subscriptions: subscriptions.map((subscription) => ({
       ...subscription,
       schedule: deliveryScheduleLabel(subscription.deliverySchedule),

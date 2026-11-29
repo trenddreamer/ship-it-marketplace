@@ -1,3 +1,5 @@
+import { Field } from "./field";
+
 interface TextFieldProps {
   label: string;
   name: string;
@@ -20,32 +22,16 @@ export function TextField({
   defaultValue,
   errors,
 }: TextFieldProps) {
-  const errorId = `${name}-errors`;
-  const shared = {
-    id: name,
-    name,
-    required: true,
-    defaultValue,
-    "aria-invalid": errors?.length ? true : undefined,
-    "aria-describedby": errors?.length ? errorId : undefined,
-    className: "mt-1 block w-full rounded border border-line-strong px-3 py-2",
-  };
   return (
-    <div>
-      <label htmlFor={name} className="block font-medium">
-        {label}
-      </label>
-      {multiline ? (
-        <textarea rows={3} {...shared} />
-      ) : (
-        <input type={type} autoComplete={autoComplete} {...shared} />
-      )}
-      {errors?.length ? (
-        <p id={errorId} className="mt-1 text-sm text-danger">
-          {errors.join(" ")}
-        </p>
-      ) : null}
-    </div>
+    <Field label={label} name={name} errors={errors}>
+      {(control) =>
+        multiline ? (
+          <textarea rows={3} defaultValue={defaultValue} {...control} />
+        ) : (
+          <input type={type} autoComplete={autoComplete} defaultValue={defaultValue} {...control} />
+        )
+      }
+    </Field>
   );
 }
 

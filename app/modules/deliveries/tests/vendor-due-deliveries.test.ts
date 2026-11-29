@@ -7,6 +7,7 @@ import {
   addVendorProduct,
   freshDatabase,
   homeAddress,
+  makeAddressPreTowns,
 } from "./database";
 
 describe("a Vendor's due Deliveries", () => {
@@ -25,7 +26,7 @@ describe("a Vendor's due Deliveries", () => {
         dueOn: "2026-11-02",
         productName: "Free-range eggs",
         customerEmail: "thandi@example.test",
-        deliveryAddress: homeAddress,
+        deliveryAddress: { ...homeAddress, city: "Howick" },
         priceCents: 9950,
         price: "R\u00a099,50",
       },
@@ -41,10 +42,10 @@ describe("a Vendor's due Deliveries", () => {
     const espresso = await addVendorProduct(database, coffee, "House espresso");
     const thandi = await addCustomer(database, "thandi@example.test");
     const sipho = await addCustomer(database, "sipho@example.test", {
-      street: "3 Vilakazi Street",
-      suburb: "Orlando West",
-      city: "Soweto",
-      postalCode: "1804",
+      street: "8 Greytown Road",
+      suburb: "Bruntville",
+      town: "Mooi River",
+      postalCode: "3300",
     });
     await addSubscription(database, thandi, lamb, "monthly", "2026-11-03");
     await addSubscription(database, sipho, eggs, "weekly", "2026-11-01");
@@ -57,8 +58,8 @@ describe("a Vendor's due Deliveries", () => {
       { dueOn: "2026-11-04", productName: "Karoo lamb box", customerEmail: "thandi@example.test" },
     ]);
     expect(await listVendorDueDeliveries(database, karoo)).toMatchObject([
-      { deliveryAddress: { city: "Soweto" } },
-      { deliveryAddress: { city: "Cape Town" } },
+      { deliveryAddress: { town: "Mooi River" } },
+      { deliveryAddress: { town: "Howick" } },
     ]);
     expect(await listVendorDueDeliveries(database, coffee)).toMatchObject([
       { productName: "House espresso" },
@@ -77,5 +78,28 @@ describe("a Vendor's due Deliveries", () => {
     await shipDelivery(database, karoo, first!.id, "2026-11-09");
 
     expect(await listVendorDueDeliveries(database, karoo)).toMatchObject([{ dueOn: "2026-11-09" }]);
+  });
+
+  it("still lists, and ships, the Deliveries of a Customer whose address has no Town", async () => {
+    const database = await freshDatabase();
+    const karoo = await addVendor(database, "Karoo Farm");
+    const eggs = await addVendorProduct(database, karoo, "Free-range eggs");
+    const thandi = await addCustomer(database, "thandi@example.test");
+    await addSubscription(database, thandi, eggs, "weekly", "2026-11-01");
+    await makeAddressPreTowns(database, thandi, "Howick, KZN");
+
+    await createDueDeliveries(database, "2026-11-02");
+    const due = await listVendorDueDeliveries(database, karoo);
+
+    expect(due).toMatchObject([
+      {
+        customerEmail: "thandi@example.test",
+        deliveryAddress: { town: null, city: "Howick, KZN" },
+      },
+    ]);
+    expect(await shipDelivery(database, karoo, due[0]!.id, "2026-11-02")).toMatchObject({
+      ok: true,
+    });
+    expect(await listVendorDueDeliveries(database, karoo)).toEqual([]);
   });
 });

@@ -29,6 +29,21 @@ export function subscribingSteps() {
 
     // No Delivery Address yet, so they're asked for one first.
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your Delivery Address");
+    await expect(page.getByLabel("City or town")).toHaveCount(0);
+    await expect(page.getByLabel("Town").getByRole("option")).toHaveText([
+      "Choose your Town",
+      "Howick",
+      "Hilton",
+      "Merrivale",
+      "Nottingham Road",
+      "Mooi River",
+      "Balgowan",
+      "Lidgetton",
+      "Curry's Post",
+      "Rosetta",
+      "Dargle",
+      "Pietermaritzburg",
+    ]);
     await fillAddress(page, { ...address, postalCode: "80" });
     await expect(page.getByText("Enter the 4-digit postal code.")).toBeVisible();
     await fillAddress(page, address);
@@ -47,13 +62,14 @@ export function subscribingSteps() {
     await expect(chai).toContainText("Monthly");
     await expect(chai).toContainText("R 65,50");
     await expect(chai).toContainText(`Next Delivery due ${johannesburgTomorrow()}`);
-    await expect(page.getByText("12 Long Street, Gardens, Cape Town, 8001")).toBeVisible();
+    await expect(page.getByText("12 Main Street, Howick West, Howick, 3290")).toBeVisible();
 
     await page.getByRole("link", { name: "Change your Delivery Address" }).click();
-    await expect(page.getByLabel("Street address")).toHaveValue("12 Long Street");
-    await fillAddress(page, { ...address, street: "40 Bree Street" });
+    await expect(page.getByLabel("Street address")).toHaveValue("12 Main Street");
+    await expect(page.getByLabel("Town")).toHaveValue("Howick");
+    await fillAddress(page, { ...address, street: "40 Main Street", town: "Hilton" });
     await expect(page).toHaveURL(/\/subscriptions$/);
-    await expect(page.getByText("40 Bree Street, Gardens, Cape Town, 8001")).toBeVisible();
+    await expect(page.getByText("40 Main Street, Howick West, Hilton, 3290")).toBeVisible();
 
     // A second Subscription to the same Product is refused.
     await page.goto("/?q=chai");

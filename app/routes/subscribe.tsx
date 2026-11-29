@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireAccount } from "~/accounts.server";
 import { FormError } from "~/components/text-field";
 import { db } from "~/db/client.server";
-import { findDeliveryAddress } from "~/modules/accounts";
+import { deliveryAddressStatus, findDeliveryAddress } from "~/modules/accounts";
 import { deliveryScheduleLabel } from "~/modules/deliveries/client";
 import {
   findSubscribableProduct,
@@ -34,12 +34,14 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   if (!parsed.success) notFound();
   const product = await findSubscribableProduct(db, parsed.data.productId);
   if (!product) notFound();
-  if (!(await findDeliveryAddress(db, account.id))) throw addressFirst(product.id);
+  if (deliveryAddressStatus(await findDeliveryAddress(db, account.id)) !== "ready") {
+    throw addressFirst(product.id);
+  }
   return { product };
 }
 
 const refusals: Record<
-  Exclude<SubscribeRefusal, "no-delivery-address" | "product-not-found">,
+  Exclude<SubscribeRefusal, "no-delivery-address" | "no-town" | "product-not-found">,
   string
 > = {
   "schedule-not-offered": "Pick one of the Delivery Schedules this Product offers.",
@@ -57,7 +59,9 @@ export async function action({ request, params }: Route.ActionArgs) {
   }
   const result = await subscribe(db, account.id, parsed.data, today());
   if (result.ok) return redirect("/subscriptions");
-  if (result.error === "no-delivery-address") return addressFirst(parsed.data.productId);
+  if (result.error === "no-delivery-address" || result.error === "no-town") {
+    return addressFirst(parsed.data.productId);
+  }
   if (result.error === "product-not-found") notFound();
   return data({ scheduleErrors: undefined, formError: refusals[result.error] }, 409);
 }
