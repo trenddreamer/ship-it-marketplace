@@ -102,11 +102,7 @@ export function refuseUntilSetUp(demo: Demo) {
 /** The 503 every request gets while the demo isn't set up, or null when it may go on. */
 export function demoRefusal(demo: Demo): Response | null {
   if (!demo.notSetUp) return null;
-  return new Response(demo.notSetUp, {
-    status: 503,
-    statusText: "Service Unavailable",
-    headers: { "Content-Type": "text/plain; charset=utf-8" },
-  });
+  return plainRefusal(demo.notSetUp, 503, "Service Unavailable");
 }
 
 /**
@@ -119,9 +115,14 @@ export async function refuseFeedbackWhenOff<T>(
   give: () => Promise<T>,
 ): Promise<T | Response> {
   if (!demo.feedbackOff) return give();
-  return new Response(demo.feedbackOff, {
-    status: 403,
-    statusText: "Forbidden",
+  return plainRefusal(demo.feedbackOff, 403, "Forbidden");
+}
+
+/** A refusal whose body is just the message, as plain text. */
+function plainRefusal(message: string, status: number, statusText: string): Response {
+  return new Response(message, {
+    status,
+    statusText,
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 }
