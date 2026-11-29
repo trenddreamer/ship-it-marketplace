@@ -7,6 +7,8 @@ export interface Vendor {
   name: string;
   description: string;
   approvalStatus: VendorApprovalStatus;
+  /** Whether it delivers to Customers' doors. */
+  delivers: boolean;
 }
 
 /** The Vendor with this id, whatever its approval status, or null when there is none. */

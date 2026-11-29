@@ -18,7 +18,12 @@ import {
 export const vendorApprovalStatuses = ["pending", "approved", "rejected"] as const;
 export type VendorApprovalStatus = (typeof vendorApprovalStatuses)[number];
 
-/** A business that sells Products. Only approved Vendors appear to Customers. */
+/**
+ * A business that sells Products. Only approved Vendors appear to Customers.
+ * `delivers` says whether it delivers to Customers' doors. A Vendor offers
+ * delivery, at least one Collection Point, or both (the vendors module
+ * enforces that).
+ */
 export const vendors = sqliteTable("vendors", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
@@ -26,7 +31,43 @@ export const vendors = sqliteTable("vendors", {
   approvalStatus: text("approval_status", { enum: vendorApprovalStatuses })
     .notNull()
     .default("pending"),
+  delivers: integer("delivers", { mode: "boolean" }).notNull().default(true),
 });
+
+/** The day of the week a Collection Point is open for collection. */
+export const collectionDays = [
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+] as const;
+export type CollectionDay = (typeof collectionDays)[number];
+
+/**
+ * A place and day where a Vendor hands over Deliveries for Customers to
+ * collect: its shop, its farm gate or its stall at a market. Belongs to one
+ * Vendor. Once the Vendor removes it, `stopped_on` is the day it did; the row
+ * stays, because Subscriptions will point at it.
+ */
+export const collectionPoints = sqliteTable(
+  "collection_points",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    vendorId: integer("vendor_id")
+      .notNull()
+      .references(() => vendors.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** Where to go, in the Vendor's words. */
+    place: text("place").notNull(),
+    dayOfWeek: text("day_of_week", { enum: collectionDays }).notNull(),
+    /** The day its Vendor removed it (YYYY-MM-DD); null while it is offered. */
+    stoppedOn: text("stopped_on"),
+  },
+  (table) => [index("collection_points_vendor_id_idx").on(table.vendorId)],
+);
 
 /**
  * A physical good a Vendor sells. Price is per Delivery, in whole cents.

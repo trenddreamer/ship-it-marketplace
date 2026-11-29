@@ -82,6 +82,8 @@ describe("searchVendors", () => {
         id: farm,
         name: "Karoo Farm",
         description: "Family farm.",
+        delivers: true,
+        collectionPoints: [],
         products: [
           expect.objectContaining({
             name: "Free-range eggs",

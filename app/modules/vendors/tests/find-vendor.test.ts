@@ -13,6 +13,7 @@ describe("findVendor", () => {
       name: "Pending Co",
       description: "Pending Co description",
       approvalStatus: "pending",
+      delivers: true,
     });
   });
 
