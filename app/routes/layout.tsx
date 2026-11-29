@@ -23,6 +23,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const account = await currentAccount(request);
   return {
     demoBanner: demo.banner,
+    signUpsOff: demo.signUpsOff !== null,
     account: account && {
       email: account.email,
       kind: account.kind,
@@ -48,7 +49,7 @@ const iconOnly = (state: { isActive: boolean }) =>
   `relative flex rounded-full p-2 hover:bg-line ${shaded(state)}`;
 
 export default function Layout({ loaderData }: Route.ComponentProps) {
-  const { account, demoBanner } = loaderData;
+  const { account, demoBanner, signUpsOff } = loaderData;
   // Opening the Inbox marks everything in it read, but this loader runs
   // alongside the Inbox's, so it may have counted first. On the Inbox,
   // nothing is unread.
@@ -103,7 +104,7 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
               <Link to="/sign-in" className="rounded-full px-3 py-2 hover:bg-line">
                 Sign in
               </Link>
-              {!demoBanner && (
+              {!signUpsOff && (
                 <Link to="/sign-up" className="rounded-full bg-primary px-3 py-1.5 text-on-primary">
                   Sign up
                 </Link>
