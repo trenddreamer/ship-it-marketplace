@@ -16,6 +16,7 @@
     "prepare": "husky",
     "dev": "react-router dev",
     "build": "react-router build",
+    "vercel-build": "tsx app/db/deploy-migrate.ts && react-router build",
     "start": "react-router-serve ./build/server/index.js",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx app/db/migrate.ts",
