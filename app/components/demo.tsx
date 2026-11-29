@@ -32,7 +32,7 @@ export function DemoAccounts({ accounts }: { accounts: DemoAccount[] }) {
       <p className="mt-1 text-sm">Sign in with one of these to try the Marketplace.</p>
       <ul className="mt-3 space-y-3">
         {accounts.map(({ label, email, password }) => (
-          <li key={email} className="text-sm">
+          <li key={email}>
             <span className="font-semibold">{label}</span>
             <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-2">
               <dt className="text-muted">Email</dt>
