@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { customerSignUpSchema, ensureFirstAdmin, signIn, signUpCustomer } from "../index";
+import {
+  adminPasswordIs,
+  customerSignUpSchema,
+  ensureFirstAdmin,
+  signIn,
+  signUpCustomer,
+} from "../index";
 import { freshDatabase } from "~/db/fresh-database";
 
 const admin = { email: "admin@ship-it.example", password: "run the market" };
@@ -45,5 +51,18 @@ describe("nobody signs up as an Admin", () => {
     const result = await signUpCustomer(database, customerSignUpSchema.parse(form));
 
     expect(result).toEqual({ ok: true, account: expect.objectContaining({ kind: "customer" }) });
+  });
+});
+
+describe("an Admin's stored password", () => {
+  it("is checked against the Admin's own hash, never another kind of Account's", async () => {
+    const database = await freshDatabase();
+    await signUpCustomer(database, { email: "c@ship-it.example", password: "shared secret" });
+
+    expect(await adminPasswordIs(database, "shared secret")).toBe(false);
+
+    await ensureFirstAdmin(database, admin);
+    expect(await adminPasswordIs(database, "shared secret")).toBe(false);
+    expect(await adminPasswordIs(database, admin.password)).toBe(true);
   });
 });

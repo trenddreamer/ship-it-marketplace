@@ -1,8 +1,10 @@
 import { data, Form, Link, redirect } from "react-router";
 import { z } from "zod";
 import { currentAccount, startSession } from "~/accounts.server";
+import { DemoAccounts } from "~/components/demo";
 import { FormError, TextField } from "~/components/text-field";
 import { db } from "~/db/client.server";
+import { demo } from "~/demo.server";
 import { signIn, signInSchema } from "~/modules/accounts";
 import { landingPath } from "~/modules/accounts/server";
 import type { Route } from "./+types/sign-in";
@@ -14,7 +16,9 @@ export function meta(_: Route.MetaArgs) {
 export async function loader({ request }: Route.LoaderArgs) {
   const account = await currentAccount(request);
   if (account) throw redirect(landingPath(account));
-  return null;
+  // In demo mode, the Accounts a visitor may sign in with. Signing in itself
+  // works the same either way.
+  return { demoAccounts: demo.signInAccounts };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -30,7 +34,7 @@ export async function action({ request }: Route.ActionArgs) {
   return startSession(result.account);
 }
 
-export default function SignIn({ actionData }: Route.ComponentProps) {
+export default function SignIn({ loaderData, actionData }: Route.ComponentProps) {
   return (
     <main className="mx-auto max-w-md p-8">
       <h1 className="text-3xl font-semibold">Sign in</h1>
@@ -54,9 +58,13 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
           Sign in
         </button>
       </Form>
-      <p className="mt-6 text-muted">
-        No Account yet? <Link to="/sign-up">Sign up</Link>.
-      </p>
+      {loaderData.demoAccounts ? (
+        <DemoAccounts accounts={loaderData.demoAccounts} />
+      ) : (
+        <p className="mt-6 text-muted">
+          No Account yet? <Link to="/sign-up">Sign up</Link>.
+        </p>
+      )}
     </main>
   );
 }
