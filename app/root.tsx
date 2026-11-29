@@ -9,7 +9,7 @@ import {
 
 import { useThemeChoice } from "~/components/theme-toggle";
 import { demo } from "~/demo.server";
-import { demoRefusal } from "~/modules/demo";
+import { refuseUntilSetUp } from "~/modules/demo";
 import { pageTheme } from "~/modules/theme/client";
 import { themeChoiceFromRequest } from "~/modules/theme/server";
 import type { Route } from "./+types/root";
@@ -17,13 +17,7 @@ import "./app.css";
 
 // In demo mode, while the demo isn't set up (its Admin password is still the
 // default), every request, page or not, gets a 503 saying so.
-export const middleware: Route.MiddlewareFunction[] = [
-  async (_, next) => {
-    const refusal = demoRefusal(demo);
-    if (refusal) return refusal;
-    return next();
-  },
-];
+export const middleware: Route.MiddlewareFunction[] = [refuseUntilSetUp(demo)];
 
 // The theme the visitor picked, so the server renders the page in it and a
 // dark page never flashes light. The header's theme icon reads it too.

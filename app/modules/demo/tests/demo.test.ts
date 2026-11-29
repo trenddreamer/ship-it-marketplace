@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "~/db/fresh-database";
 import { ensureFirstAdmin, signIn, signUpCustomer, signUpVendor } from "~/modules/accounts";
 import { defaultAdmin, demoCustomer, demoVendorPassword, demoVendors } from "../accounts";
-import { demoRefusal, startDemo } from "../index";
+import { demoRefusal, refuseUntilSetUp, startDemo } from "../index";
 
 /** A database whose Admin has a password other than the default, as a set-up demo's has. */
 async function setUpDemoDatabase() {
@@ -138,5 +138,29 @@ describe("a demo whose Admin still has the default password", () => {
     const demo = await startDemo(database, true, ignore);
 
     expect(demoRefusal(demo)?.status).toBe(503);
+  });
+});
+
+describe("the middleware every request passes through", () => {
+  it("answers with the 503 and never reaches the page while the demo isn't set up", async () => {
+    const demo = await startDemo(await defaultAdminDatabase(), true, ignore);
+    const next = vi.fn<() => Promise<Response>>(async () => new Response("the page"));
+
+    const response = await refuseUntilSetUp(demo)({}, next);
+
+    expect(response.status).toBe(503);
+    expect(await response.text()).toContain("The demo isn't set up yet");
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it("lets the request through to the page once set up, and with demo mode off", async () => {
+    for (const demo of [
+      await startDemo(await setUpDemoDatabase(), true, ignore),
+      await startDemo(await defaultAdminDatabase(), false, ignore),
+    ]) {
+      const page = new Response("the page");
+      const response = await refuseUntilSetUp(demo)({}, async () => page);
+      expect(response).toBe(page);
+    }
   });
 });

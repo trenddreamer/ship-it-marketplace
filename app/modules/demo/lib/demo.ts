@@ -74,6 +74,16 @@ export async function startDemo(
   return { banner, signUpsOff, signInAccounts: signInAccounts(), notSetUp: null };
 }
 
+/**
+ * The root route's middleware: while the demo isn't set up, every request,
+ * page or not, gets the 503 from `demoRefusal` and goes no further.
+ * Otherwise it goes on.
+ */
+export function refuseUntilSetUp(demo: Demo) {
+  return async (_: unknown, next: () => Promise<Response>): Promise<Response> =>
+    demoRefusal(demo) ?? next();
+}
+
 /** The 503 every request gets while the demo isn't set up, or null when it may go on. */
 export function demoRefusal(demo: Demo): Response | null {
   if (!demo.notSetUp) return null;
