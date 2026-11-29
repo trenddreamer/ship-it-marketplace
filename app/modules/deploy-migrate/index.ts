@@ -5,8 +5,4 @@
 // runs it on Vercel is `app/db/deploy-migrate.ts`.
 export { shouldMigrate, type DeployEnvironment } from "./lib/should-migrate";
 export { migratePending } from "./lib/migrate-pending";
-export {
-  destructiveStatements,
-  migrationsBeforeTheRule,
-  type DestructiveStatement,
-} from "./lib/only-adds";
+export { destructiveStatements, type DestructiveStatement } from "./lib/only-adds";

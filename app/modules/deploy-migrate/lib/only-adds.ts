@@ -13,15 +13,12 @@ const destructive = /\bDROP\b|\bRENAME\b|__new_/i;
 
 /**
  * Every line in a `.sql` migration in `migrationsFolder` that drops, renames
- * or rebuilds, except in the migrations named in `allowed`, which were
- * already on `main` before the rule.
+ * or rebuilds, except in the migrations that were already on `main` before
+ * the rule (`migrationsBeforeTheRule`).
  */
-export function destructiveStatements(
-  migrationsFolder: string,
-  allowed: readonly string[],
-): DestructiveStatement[] {
+export function destructiveStatements(migrationsFolder: string): DestructiveStatement[] {
   const files = readdirSync(migrationsFolder).filter(
-    (file) => file.endsWith(".sql") && !allowed.includes(file.slice(0, -".sql".length)),
+    (file) => file.endsWith(".sql") && !migrationsBeforeTheRule.has(file.slice(0, -".sql".length)),
   );
   return files.flatMap((file) =>
     readFileSync(join(migrationsFolder, file), "utf8")
@@ -37,7 +34,7 @@ export function destructiveStatements(
  * demo's database. Some of them drop or rebuild tables; they ran before the
  * demo held live data. Never add to this list.
  */
-export const migrationsBeforeTheRule = [
+const migrationsBeforeTheRule: ReadonlySet<string> = new Set([
   "0000_slim_trauma",
   "0001_overconfident_rumiko_fujikawa",
   "0002_optimal_norman_osborn",
@@ -51,4 +48,4 @@ export const migrationsBeforeTheRule = [
   "0010_classy_hitman",
   "0011_worried_golden_guardian",
   "0012_tired_vengeance",
-] as const;
+]);
