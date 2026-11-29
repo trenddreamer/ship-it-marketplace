@@ -1,4 +1,5 @@
 import { Form } from "react-router";
+import { Field } from "~/components/field";
 import { FormError, TextField } from "~/components/text-field";
 import type { CollectionPoint } from "~/modules/vendors";
 import { collectionDayLabel, collectionDayOptions } from "~/modules/vendors/client";
@@ -88,25 +89,17 @@ export function VendorHandover({
         <input type="hidden" name="intent" value="add-collection-point" />
         <TextField label="Collection Point name" name="name" errors={feedback?.fieldErrors?.name} />
         <TextField label="Where Customers go" name="place" errors={feedback?.fieldErrors?.place} />
-        <div>
-          <label htmlFor="day" className="block font-medium">
-            Day it's open for collection
-          </label>
-          <select
-            id="day"
-            name="day"
-            className="mt-1 block w-full rounded border border-line-strong px-3 py-2"
-          >
-            {collectionDayOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          {feedback?.fieldErrors?.day && (
-            <p className="mt-1 text-sm text-danger">{feedback.fieldErrors.day.join(" ")}</p>
+        <Field label="Day it's open for collection" name="day" errors={feedback?.fieldErrors?.day}>
+          {(control) => (
+            <select {...control} className={`${control.className} h-[42px] bg-raised`}>
+              {collectionDayOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
           )}
-        </div>
+        </Field>
         <button type="submit" className="rounded bg-primary px-4 py-2 text-on-primary">
           Add Collection Point
         </button>
