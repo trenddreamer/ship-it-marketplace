@@ -110,7 +110,7 @@ Never: links, headings, borders, backgrounds of whole sections, icons, the focus
 
 ## 3. Type
 
-Same two typefaces as What's On, self-hosted (SIL OFL), loaded as What's On does it in `app/fonts/fonts.ts`: copy the `.woff2` files and OFL texts from `midlands-whats-on` into `app/fonts/`. Nothing is fetched from Google at build or run time.
+Same two typefaces as What's On, self-hosted (SIL OFL): What's On's files and their licences are in `app/fonts/`, with their `@font-face` rules in `app/fonts/fonts.css`. Nothing is fetched from Google at build or run time.
 
 - **Display: Bricolage Grotesque**, weights 500, 700, 800. Wordmark, page titles, Vendor and Product names, prices, times.
 - **Body: Inter**, variable. Everything else.
@@ -212,7 +212,8 @@ Pressed: primary and accent go one step darker (pine-950; accent 12% darker) plu
 ## 10. For the Factory and Inspector
 
 - Build from `theme.css`'s names. Adding a colour means adding it to this file first (a One-way door), then to `theme.css`.
-- To adopt this file, a Ticket (not this PR) will: replace `theme.css` values with 2.2 and the Honey accent in 2.3; add the new names `sunken`, `header`, `accent-ink`, `accent-soft`, `focus`; update the contrast tests in `app/modules/theme/tests/`; add the fonts; restyle the home page, header and Vendor cards. Each is small, two-way and visual only.
+- **New UI follows this file from now on**, from §7's components to §8's words, not the look of the page it lands on. The Owner decided this on 29 Nov 2026.
+- The groundwork comes first, in one Ticket: replace `theme.css` values with 2.2 and the Honey accent in 2.3; add the new names `sunken`, `header`, `accent-ink`, `accent-soft`, `focus`; update the contrast tests in `app/modules/theme/tests/`; load the fonts in `app/fonts/`. Until it merges, new UI uses the nearest name `theme.css` already has. Then the Designer's Tickets restyle what's already built: the home page, header and Vendor cards first. Each is small, two-way and visual only.
 - Nothing in this file changes what the Marketplace does. A pattern here that needs new behaviour (a Vendor photo upload, filter pills, a bottom bar) is built under its own Ticket from Lead, and until it exists the current page keeps working.
 - Inspector's checks for UI changes: named colours only, both schemes screenshotted, 320px screenshot, one accent element per screen, fonts as in §3, the words in §8.
 
