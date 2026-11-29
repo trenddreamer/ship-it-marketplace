@@ -71,14 +71,12 @@ describe("migratePending", () => {
     const database = emptyDatabase();
     await migrate(database, { migrationsFolder: migrationsUpTo("0010_classy_hitman") });
     const log = vi.fn<(message: string) => void>();
+    const tags = journal().entries.map((entry) => entry.tag);
+    const pending = tags.slice(tags.indexOf("0010_classy_hitman") + 1);
 
-    expect(await migratePending(database, migrationsFolder, log)).toEqual([
-      "0011_worried_golden_guardian",
-      "0012_tired_vengeance",
-    ]);
-    expect(log).toHaveBeenCalledWith(
-      "Pending migrations: 0011_worried_golden_guardian, 0012_tired_vengeance.",
-    );
+    expect(pending.slice(0, 2)).toEqual(["0011_worried_golden_guardian", "0012_tired_vengeance"]);
+    expect(await migratePending(database, migrationsFolder, log)).toEqual(pending);
+    expect(log).toHaveBeenCalledWith(`Pending migrations: ${pending.join(", ")}.`);
     expect(await columns(database, "delivery_addresses")).toContain("town");
     expect(await columns(database, "collection_points")).toContain("place");
   });
