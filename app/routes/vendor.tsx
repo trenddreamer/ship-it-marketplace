@@ -13,9 +13,9 @@ import { listVendorProducts } from "~/modules/catalogue";
 import { listVendorCharges } from "~/modules/charges";
 import {
   listVendorDueDeliveries,
-  shipDelivery,
-  shipDeliverySchema,
-  type ShipRefusal,
+  markHandedOver,
+  markHandedOverSchema,
+  type MarkHandedOverRefusal,
 } from "~/modules/deliveries";
 import { deliveryScheduleLabel } from "~/modules/deliveries/client";
 import { listVendorSubscriptions } from "~/modules/subscriptions";
@@ -89,9 +89,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   };
 }
 
-const shipRefusals: Record<ShipRefusal, string> = {
+const markHandedOverRefusals: Record<MarkHandedOverRefusal, string> = {
   "delivery-not-found": "That Delivery isn't one of yours.",
-  "already-shipped": "That Delivery was already marked shipped.",
+  "already-handed-over": "That Delivery was already marked handed over.",
 };
 
 const handoverRefusals: Record<HandoverRefusal, string> = {
@@ -104,7 +104,7 @@ const handoverRefusals: Record<HandoverRefusal, string> = {
 
 /**
  * Changes how the Vendor hands over Deliveries, when the form says so (its
- * `intent`). Otherwise marks one of the Vendor's due Deliveries shipped,
+ * `intent`). Otherwise marks one of the Vendor's due Deliveries handed over,
  * today, which charges the Customer.
  */
 export async function action({ request }: Route.ActionArgs) {
@@ -122,11 +122,11 @@ export async function action({ request }: Route.ActionArgs) {
     const handoverError = handoverRefusals[result.error];
     return data({ handover: { handoverError } satisfies HandoverFeedback }, 409);
   }
-  const parsed = shipDeliverySchema.safeParse(form);
-  if (!parsed.success) return data({ formError: "Pick a Delivery to mark shipped." }, 400);
-  const result = await shipDelivery(db, account.vendorId, parsed.data.deliveryId, today());
+  const parsed = markHandedOverSchema.safeParse(form);
+  if (!parsed.success) return data({ formError: "Pick a Delivery to mark handed over." }, 400);
+  const result = await markHandedOver(db, account.vendorId, parsed.data.deliveryId, today());
   if (result.ok) return redirect("/vendor");
-  return data({ formError: shipRefusals[result.error] }, 409);
+  return data({ formError: markHandedOverRefusals[result.error] }, 409);
 }
 
 export default function VendorPage({ loaderData, actionData }: Route.ComponentProps) {

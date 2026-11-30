@@ -6,7 +6,7 @@ import {
   addVendor,
   addVendorProduct,
   freshDatabase,
-  shipAllDue,
+  markAllDueHandedOver,
 } from "./database";
 
 describe("charging a Delivery", () => {
@@ -16,7 +16,7 @@ describe("charging a Delivery", () => {
     const eggs = await addVendorProduct(database, karoo, "Free-range eggs");
     const thandi = await addCustomer(database, "thandi@example.test");
     await addSubscription(database, thandi, eggs, "weekly", "2026-11-01");
-    await shipAllDue(database, karoo, "2026-11-02");
+    await markAllDueHandedOver(database, karoo, "2026-11-02");
     const [charge] = await listCustomerCharges(database, thandi);
 
     // The only Delivery in a fresh database has id 1.

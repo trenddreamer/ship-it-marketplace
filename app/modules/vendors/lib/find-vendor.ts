@@ -22,7 +22,7 @@ export async function findVendor(
 
 /**
  * Whether a Vendor may act on the Marketplace: add Products, change a Price,
- * stop selling, ship Deliveries. A pending or approved Vendor may; a rejected
+ * stop selling, hand over Deliveries. A pending or approved Vendor may; a rejected
  * one may not (it may still read its Inbox). False when there is no such Vendor.
  */
 export async function vendorMayAct(database: MarketplaceDatabase, id: number): Promise<boolean> {

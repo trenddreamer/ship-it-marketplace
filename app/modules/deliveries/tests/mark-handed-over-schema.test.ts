@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { shipDeliverySchema } from "../index";
+import { markHandedOverSchema } from "../index";
 
-describe("the mark-shipped form", () => {
+describe("the mark-handed-over form", () => {
   it("reads the Delivery's id from the form", () => {
-    expect(shipDeliverySchema.parse({ deliveryId: "12" })).toEqual({ deliveryId: 12 });
+    expect(markHandedOverSchema.parse({ deliveryId: "12" })).toEqual({ deliveryId: 12 });
   });
 
   it.each([
@@ -13,6 +13,6 @@ describe("the mark-shipped form", () => {
     { deliveryId: "1.5" },
     { deliveryId: "x" },
   ])("refuses %j", (form) => {
-    expect(shipDeliverySchema.safeParse(form).success).toBe(false);
+    expect(markHandedOverSchema.safeParse(form).success).toBe(false);
   });
 });

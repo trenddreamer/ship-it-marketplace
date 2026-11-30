@@ -14,15 +14,15 @@ interface ShownDelivery {
 }
 
 /**
- * A Vendor's due, unshipped Deliveries, for the Vendor page, each with a
- * "Mark shipped" button that posts `deliveryId` to the page's action.
+ * A Vendor's due Deliveries that aren't handed over yet, for the Vendor page, each with a
+ * "Mark handed over" button that posts `deliveryId` to the page's action.
  */
 export function DueDeliveries({
   deliveries,
   formError,
 }: {
   deliveries: ShownDelivery[];
-  /** Why the last "Mark shipped" was refused, if it was. */
+  /** Why the last "Mark handed over" was refused, if it was. */
   formError?: string;
 }) {
   return (
@@ -53,10 +53,10 @@ export function DueDeliveries({
                     <input type="hidden" name="deliveryId" value={delivery.id} />
                     <button
                       type="submit"
-                      aria-label={`Mark ${delivery.productName} for ${delivery.customerEmail} shipped`}
+                      aria-label={`Mark ${delivery.productName} for ${delivery.customerEmail} handed over`}
                       className="rounded border border-line-strong px-3 py-1 text-sm"
                     >
-                      Mark shipped
+                      Mark handed over
                     </button>
                   </Form>
                 </div>

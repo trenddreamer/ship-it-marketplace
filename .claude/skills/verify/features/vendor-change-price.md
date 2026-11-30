@@ -47,7 +47,7 @@ curl -s -w '\n%{http_code}\n' -H "Authorization: Bearer ship-it-local-cron-secre
 curl -s -w '\n%{http_code}\n' -H "Authorization: Bearer ship-it-local-cron-secret" "$URL/jobs/create-due-deliveries?today=$LATER"
 # each: {"ok":true,"today":"<date>"} and 200
 $B open $URL/vendor
-$B wait --text "Mark shipped"; $B get text main | sed -n '/Deliveries due/,$p'
+$B wait --text "Mark handed over"; $B get text main | sed -n '/Deliveries due/,$p'
 $B screenshot --full /tmp/evidence/vendor-change-price-deliveries.png
 ```
 
@@ -56,7 +56,7 @@ $B screenshot --full /tmp/evidence/vendor-change-price-deliveries.png
 - The Price page reads "The Price is R 210,00 per Delivery now. ... Customers already subscribed are told, and keep the current Price for Deliveries due in the next 7 days." Entering the current Price shows the alert "That is already the Price. Enter a different one." and the form stays.
 - After "230": URL back at `/vendor`, and "House espresso blend (500 g)" under "Your Products" reads "R 230,00". Signed out, the home page's "Cape Town Coffee Roasters" card shows "R 230,00" at once: new Subscriptions pay it straight away.
 - The Customer's Inbox, first item: "Cape Town Coffee Roasters changed the Price of House espresso blend (500 g) from R 210,00 to R 230,00. The new Price takes effect on <today + 7 days, e.g. 5 December 2026>."
-- "Deliveries due" lists two espresso Deliveries to `customer@ship-it.test`: "Due <tomorrow>" at "R 210,00" (inside the Notice Period: the old Price), and "Due <today + 15 days>" at "R 230,00" (after it). Marking the first shipped charges R 210,00 (see `vendor-mark-shipped.md`).
+- "Deliveries due" lists two espresso Deliveries to `customer@ship-it.test`: "Due <tomorrow>" at "R 210,00" (inside the Notice Period: the old Price), and "Due <today + 15 days>" at "R 230,00" (after it). Marking the first handed over charges R 210,00 (see `vendor-mark-handed-over.md`).
 
 Screenshots: `vendor-change-price.png`, `vendor-change-price-inbox.png`, `vendor-change-price-deliveries.png`.
 

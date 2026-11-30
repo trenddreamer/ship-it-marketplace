@@ -13,7 +13,7 @@ export interface CustomerCharge {
   amountCents: number;
   /** The amount formatted for display, e.g. "R 150,00". */
   amount: string;
-  /** The day the Delivery was marked shipped. */
+  /** The day the Delivery was marked handed over. */
   chargedOn: CalendarDate;
 }
 
@@ -50,7 +50,7 @@ export interface VendorCharge {
   amountCents: number;
   /** The amount formatted for display, e.g. "R 150,00". */
   amount: string;
-  /** The day the Delivery was marked shipped. */
+  /** The day the Delivery was marked handed over. */
   chargedOn: CalendarDate;
 }
 

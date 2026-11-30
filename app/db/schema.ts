@@ -263,7 +263,7 @@ export const notifications = sqliteTable(
 /**
  * A Product sent to a Customer once under a Subscription. It exists
  * once it has fallen due, and records then the Price it will be charged, in
- * whole cents. Shipped once the Vendor marks it so. A Subscription has at most
+ * whole cents. Handed over once the Vendor marks it so. A Subscription has at most
  * one Delivery per due date.
  */
 export const deliveries = sqliteTable(
@@ -277,15 +277,15 @@ export const deliveries = sqliteTable(
     dueOn: text("due_on").notNull(),
     /** The Price it will be charged, recorded when it fell due. */
     priceCents: integer("price_cents").notNull(),
-    /** The day the Vendor marked it shipped; null until then. */
+    /** The day the Delivery was handed over (the column predates the word); null until then. */
     shippedOn: text("shipped_on"),
   },
   (table) => [uniqueIndex("deliveries_one_per_due_date").on(table.subscriptionId, table.dueOn)],
 );
 
 /**
- * What a Customer pays for one shipped Delivery: the Price the Delivery
- * recorded, in whole cents, on the day it was marked shipped. A Delivery has
+ * What a Customer pays for one Delivery that was handed over: the Price the Delivery
+ * recorded, in whole cents, on the day it was marked handed over. A Delivery has
  * at most one Charge. Charges are simulated: a Charge never fails and is
  * never refunded, and the Vendor earns all of it.
  */
@@ -296,7 +296,7 @@ export const charges = sqliteTable("charges", {
     .unique()
     .references(() => deliveries.id, { onDelete: "cascade" }),
   amountCents: integer("amount_cents").notNull(),
-  /** The day the Delivery was marked shipped, "YYYY-MM-DD" in Africa/Johannesburg. */
+  /** The day the Delivery was marked handed over, "YYYY-MM-DD" in Africa/Johannesburg. */
   chargedOn: text("charged_on").notNull(),
 });
 

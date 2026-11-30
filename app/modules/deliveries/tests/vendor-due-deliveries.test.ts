@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createDueDeliveries, listVendorDueDeliveries, shipDelivery } from "../index";
+import { createDueDeliveries, listVendorDueDeliveries, markHandedOver } from "../index";
 import {
   addCustomer,
   addSubscription,
@@ -66,7 +66,7 @@ describe("a Vendor's due Deliveries", () => {
     ]);
   });
 
-  it("leaves out Deliveries already shipped", async () => {
+  it("leaves out Deliveries already handed over", async () => {
     const database = await freshDatabase();
     const karoo = await addVendor(database, "Karoo Farm");
     const eggs = await addVendorProduct(database, karoo, "Free-range eggs");
@@ -75,12 +75,12 @@ describe("a Vendor's due Deliveries", () => {
     await createDueDeliveries(database, "2026-11-09");
     const [first] = await listVendorDueDeliveries(database, karoo);
 
-    await shipDelivery(database, karoo, first!.id, "2026-11-09");
+    await markHandedOver(database, karoo, first!.id, "2026-11-09");
 
     expect(await listVendorDueDeliveries(database, karoo)).toMatchObject([{ dueOn: "2026-11-09" }]);
   });
 
-  it("still lists, and ships, the Deliveries of a Customer whose address has no Town", async () => {
+  it("still lists, and hands over, the Deliveries of a Customer whose address has no Town", async () => {
     const database = await freshDatabase();
     const karoo = await addVendor(database, "Karoo Farm");
     const eggs = await addVendorProduct(database, karoo, "Free-range eggs");
@@ -97,7 +97,7 @@ describe("a Vendor's due Deliveries", () => {
         deliveryAddress: { town: null, city: "Howick, KZN" },
       },
     ]);
-    expect(await shipDelivery(database, karoo, due[0]!.id, "2026-11-02")).toMatchObject({
+    expect(await markHandedOver(database, karoo, due[0]!.id, "2026-11-02")).toMatchObject({
       ok: true,
     });
     expect(await listVendorDueDeliveries(database, karoo)).toEqual([]);

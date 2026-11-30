@@ -133,15 +133,15 @@ What works with `agent-browser` 0.27, and what doesn't:
 - Wait for the expected result, not a fixed time: `$B wait --text "<expected text>"` fails after 30 s if it never appears.
 - See what's on the page: `$B snapshot -i -c` (interactive elements with refs; it leaves out plain text), `$B get text main`, `$B get url`.
 
-Approving, subscribing and marking shipped change the database. Each feature file assumes a fresh seed; on a used database, check its starting state first, or run Cleanup and launch again with a new `$RUN`.
+Approving, subscribing and marking handed over change the database. Each feature file assumes a fresh seed; on a used database, check its starting state first, or run Cleanup and launch again with a new `$RUN`.
 
 ## Evidence
 
 - Screenshots go in `/tmp/evidence/` as PNGs: `mkdir -p /tmp/evidence`, then `$B screenshot --full /tmp/evidence/<name>.png`.
-- Name them `<feature>.png` after the feature file, for the expected result (e.g. `vendor-mark-shipped.png`), and `<feature>-before.png` for the state before the action when that shows the change. When whoever asked for the evidence names the files (`after.png`, say), use their names instead.
+- Name them `<feature>.png` after the feature file, for the expected result (e.g. `vendor-mark-handed-over.png`), and `<feature>-before.png` for the state before the action when that shows the change. When whoever asked for the evidence names the files (`after.png`, say), use their names instead.
 - Take the screenshot after `wait --text` has seen the expected result, so the picture shows it.
 - Look at each screenshot (open the PNG) before citing it: a sign-in page or an empty list is not evidence.
-- Keep, in the PR's Evidence section or your report: the Doctor output, the `curl` status and body of any job you ran, and the `get url` / `get text` lines that show the expected result. Reference each screenshot by its absolute path, e.g. `![after](/tmp/evidence/vendor-mark-shipped.png)`.
+- Keep, in the PR's Evidence section or your report: the Doctor output, the `curl` status and body of any job you ran, and the `get url` / `get text` lines that show the expected result. Reference each screenshot by its absolute path, e.g. `![after](/tmp/evidence/vendor-mark-handed-over.png)`.
 - Keep `$RUN/server.log` until you're done; quote from it when something fails.
 
 ## Cleanup
@@ -184,7 +184,7 @@ Vendors:
 - [vendor-change-price.md](./features/vendor-change-price.md): a Vendor changes a Price, after the Notice Period.
 - [vendor-delivery-schedules.md](./features/vendor-delivery-schedules.md): a Vendor offers a Product on another Delivery Schedule, and stops one.
 - [vendor-stop-selling.md](./features/vendor-stop-selling.md): a Vendor stops selling a Product, which cancels its Subscriptions.
-- [vendor-mark-shipped.md](./features/vendor-mark-shipped.md): a Vendor marks a due Delivery shipped.
+- [vendor-mark-handed-over.md](./features/vendor-mark-handed-over.md): a Vendor marks a due Delivery handed over.
 - [vendor-collection-points.md](./features/vendor-collection-points.md): a Vendor adds and removes Collection Points and turns delivery off and on; Customers see how it hands over.
 
 Customers:
@@ -192,6 +192,6 @@ Customers:
 - [customer-subscribe.md](./features/customer-subscribe.md): a Customer subscribes to a Product.
 - [customer-delivery-address.md](./features/customer-delivery-address.md): a Customer sets or changes their Delivery Address.
 - [customer-change-subscription.md](./features/customer-change-subscription.md): a Customer switches a Delivery Schedule and cancels a Subscription.
-- [customer-charges.md](./features/customer-charges.md): a Customer sees a Charge once a Vendor ships.
+- [customer-charges.md](./features/customer-charges.md): a Customer sees a Charge once a Vendor hands it over.
 
 A feature added after these: find its steps in `e2e/journey/` and write its file, in the same shape, before you rely on it.

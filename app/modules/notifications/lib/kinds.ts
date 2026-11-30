@@ -48,7 +48,7 @@ const kinds = {
     scheduleLabel: string;
   }) =>
     `${vendorName} cancelled your Subscription to ${productName}: it stopped delivering it ${scheduleLabel.toLowerCase()}.`,
-  /** To a Customer, when a Vendor marks one of their Deliveries shipped (and charges it). */
+  /** To a Customer, when a Vendor marks one of their Deliveries handed over (and charges it). The key is older than "handed over", and stays as it is stored. */
   "delivery-shipped": ({
     vendorName,
     productName,
@@ -61,7 +61,7 @@ const kinds = {
     dueOn: string;
     /** The Charge's amount, formatted with `formatPrice`. */
     amount: string;
-  }) => `${vendorName} shipped your ${productName}, due ${dueOn}. You were charged ${amount}.`,
+  }) => `${vendorName} handed over your ${productName}, due ${dueOn}. You were charged ${amount}.`,
   /** To a Customer subscribed to a Product, when its Vendor changes its Price. */
   "price-changed": ({
     vendorName,
