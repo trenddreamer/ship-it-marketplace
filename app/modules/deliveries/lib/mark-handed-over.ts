@@ -17,8 +17,8 @@ export type MarkHandedOverRefusal = "delivery-not-found" | "already-handed-over"
 /**
  * A Vendor marks one of their due Deliveries handed over on `today`. In the same
  * transaction the Customer is charged the Price the Delivery recorded, and
- * notified. A
- * Delivery that fell due before its Subscription was cancelled is still handed over.
+ * notified. A Delivery that fell due before its Subscription was cancelled is
+ * still handed over.
  */
 export async function markHandedOver(
   database: MarketplaceDatabase,

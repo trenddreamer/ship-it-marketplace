@@ -48,7 +48,10 @@ const kinds = {
     scheduleLabel: string;
   }) =>
     `${vendorName} cancelled your Subscription to ${productName}: it stopped delivering it ${scheduleLabel.toLowerCase()}.`,
-  /** To a Customer, when a Vendor marks one of their Deliveries handed over (and charges it). The key is older than "handed over", and stays as it is stored. */
+  /**
+   * To a Customer, when a Vendor marks one of their Deliveries handed over (and charges it).
+   * The key's name is older than "handed over", and stays as it is stored.
+   */
   "delivery-shipped": ({
     vendorName,
     productName,
