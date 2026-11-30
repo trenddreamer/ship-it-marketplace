@@ -53,7 +53,7 @@ What's On's six category colours (music, art, food…) are **not** carried over.
 | --- | --- | --- | --- |
 | `surface` | `#FBFAF6` | `#0C1B14` | The page |
 | `raised` | `#FFFFFF` | `#142B20` | Cards, dialogs, menus, fields |
-| `sunken` *(new)* | `#EAF3E6` | `#0F2A1F` | Bands behind cards, empty states, chips |
+| `sunken` *(new)* | `#EAF3E6` | `#0F2A1F` | Bands behind cards, empty states, chips, Information box |
 | `ink` | `#0F2A1F` | `#EEF4EA` | Text |
 | `muted` | `#4A6657` | `#A9BDAF` | Descriptions, hints, dates, addresses |
 | `line` | `#D3E6CC` | `#26402F` | Dividers, card edges |
@@ -184,6 +184,17 @@ Pressed: primary and accent go one step darker (pine-950; accent 12% darker) plu
 **Chips and tags.** Product kind: `sunken` fill, `ink` text, 12px/600, fully round, a 7px dot of `currentColor`. Accent tag: see 2.3. Status (Subscription: Active, Paused, Cancelled; Delivery: Due, Handed over): the same chip, with text always saying the status (colour is never the only signal).
 
 **Forms.** Label above, 14px/600 `ink`. Field: `raised`, 1.5px `line-strong` border, 12px radius, 48px tall, 16px text (stops iOS zooming), placeholder `muted`. Focus: the `focus` ring. Hint below in 13px `muted`. Error: below the field, `danger` text 14px with a leading "!" icon, and the field's border becomes `danger`. An error box: `danger-soft` fill, `danger-line` edge, `ink` text. One field per row.
+
+**Notices.** A box of text inside a page: 16px radius, 16px padding, a 1px edge, `ink` text, a 20px leading icon (`aria-hidden`, because the words carry the meaning), and a 16px/700 first line when it has a title. Never the accent. There are three kinds, and each means one thing:
+
+<!-- prettier-ignore -->
+| Kind | Fill | Edge | Icon | Use |
+| --- | --- | --- | --- | --- |
+| Information | `sunken` | `line` | "i" in a circle | Plain facts the person needs here: the demo's Accounts, how Charges work, what happens next |
+| Warning | `warning-soft` | `warning-line` | Triangle | Something that will cost them unless they act, such as a Delivery they can still skip before tomorrow |
+| Error | `danger-soft` | `danger-line` | "!" | Something went wrong, and what to do about it |
+
+Information is the default. Use Warning only when ignoring it costs something, and never as decoration. A notice has no button; at most a Link in its text. (An empty state, below, is not a notice.) Contrast: `ink` on `sunken` 13.5:1 light and 13.7:1 dark.
 
 **Empty states.** A `sunken` panel with a hills illustration, one sentence in Display 700, one sentence of help in `muted`, and one button. Example: "No Vendors in Hilton yet." / "Try another Town, or look at everyone in the Midlands." / _Show all Towns_.
 
