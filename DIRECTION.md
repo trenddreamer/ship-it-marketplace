@@ -66,4 +66,4 @@ Launching is the Owner's decision. The Team builds none of this until the Owner 
 - a name and a domain (until then, it's "the Marketplace");
 - a few real Vendors signed up.
 
-Until then, the Marketplace runs as a demo, with seeded data, marked as a demo.
+Until then, the Marketplace runs as a demo, with seeded data, marked as a demo, at <https://ship-it-marketplace.vercel.app>.
