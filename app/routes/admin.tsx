@@ -41,7 +41,7 @@ export default function AdminPage({ loaderData, actionData }: Route.ComponentPro
         </h2>
         <FormError message={actionData?.error} />
         {pending.length === 0 ? (
-          <p className="mt-4 italic text-muted">No Vendors are awaiting approval.</p>
+          <p className="mt-4 text-muted">No Vendors are awaiting approval.</p>
         ) : (
           <ul className="mt-4 space-y-4">
             {pending.map((vendor) => (

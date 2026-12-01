@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Rejects a commit when a staged file isn't formatted with Prettier or fails
-# Oxlint. Both are fast enough for the hook's 3-second budget: on every file
-# in the repo they took about 1.1 s and 0.6 s.
+# Rejects a commit when a staged file isn't formatted with Prettier, fails
+# Oxlint, or has a class DESIGN.md rules out (scripts/check-design-classes.ts:
+# `italic`, `font-mono`). All are fast enough for the hook's 3-second budget:
+# on every file in the repo they took about 1.1 s, 0.6 s and 0.05 s.
 #
 # They read the file in the working tree, not the staged copy. When you have
 # staged part of a file, the check sees all of it.
@@ -35,6 +36,13 @@ fi
 if (( ${#code[@]} > 0 )) && ! npx --no-install oxlint --deny-warnings "${code[@]}" >&2; then
   echo >&2
   echo "pre-commit: Oxlint found the problems above. Fix them (\`npx oxlint --fix\` fixes some), stage the result and commit again. Don't silence a rule to get the commit through." >&2
+  failed=1
+fi
+
+# It checks only the .tsx files under app/ among them.
+if (( ${#code[@]} > 0 )) && ! node scripts/check-design-classes.ts "${code[@]}"; then
+  echo >&2
+  echo "pre-commit: the classes above are off-design (DESIGN.md §3). Remove them, stage the result and commit again." >&2
   failed=1
 fi
 

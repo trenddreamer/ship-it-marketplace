@@ -158,7 +158,7 @@ export default function VendorPage({ loaderData, actionData }: Route.ComponentPr
           </Link>
         </div>
         {products.length === 0 ? (
-          <p className="mt-4 italic text-muted">No products yet</p>
+          <p className="mt-4 text-muted">No products yet</p>
         ) : (
           <ul className="mt-4 divide-y divide-line">
             {products.map((product) => (

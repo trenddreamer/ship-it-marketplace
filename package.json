@@ -9,10 +9,10 @@
     "typecheck": "react-router typegen && tsc --noEmit && tsc -p e2e --noEmit",
     "test": "vitest run",
     "lint": "oxlint --deny-warnings",
-    "lint:boundaries": "depcruise app",
+    "lint:boundaries": "depcruise app e2e",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run lint:boundaries && npm run test",
+    "check": "npm run format:check && npm run lint && npm run lint:design && npm run typecheck && npm run lint:boundaries && npm run test",
     "prepare": "husky",
     "dev": "react-router dev",
     "build": "react-router build",
@@ -23,7 +23,8 @@
     "db:seed": "tsx app/db/seed.ts",
     "db:reset": "tsx app/db/reset.ts && npm run db:migrate && npm run db:seed",
     "test:mutation": "stryker run",
-    "test:journey": "npm run build && tsx e2e/run.ts"
+    "test:journey": "npm run build && tsx e2e/run.ts",
+    "lint:design": "node scripts/check-design-classes.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
