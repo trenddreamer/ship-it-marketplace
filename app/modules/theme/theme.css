@@ -1,6 +1,10 @@
 /*
- * The Marketplace's colours, by what they are for rather than what they look
- * like. Each one is `light-dark(<light>, <dark>)`, and `color-scheme` below
+ * The Marketplace's colours and typefaces, by what they are for rather than
+ * what they look like. The values are DESIGN.md §2.2's, with §2.3's Honey
+ * accent, and the typefaces are §3's. Change DESIGN.md first (a One-way door),
+ * then this file.
+ *
+ * Each colour is `light-dark(<light>, <dark>)`, and `color-scheme` below
  * makes the browser pick the half that matches the OS setting.
  *
  * Use these in class names (`bg-surface`, `text-muted`, `border-line`)
@@ -11,37 +15,63 @@
  * Keep each value a 6-digit hex colour: the tests read them.
  */
 @theme {
-  /* The page, and what sits on it. */
-  --color-surface: light-dark(#ffffff, #111827);
-  /* Things raised above the page, such as a dialog. */
-  --color-raised: light-dark(#ffffff, #1f2937);
-  --color-ink: light-dark(#111827, #f3f4f6);
-  /* Secondary text: descriptions, hints, dates. */
-  --color-muted: light-dark(#4b5563, #9ca3af);
+  /* The page. Never pure white: cards are. */
+  --color-surface: light-dark(#fbfaf6, #0c1b14);
+  /* Cards, dialogs, menus and fields, raised above the page. */
+  --color-raised: light-dark(#ffffff, #142b20);
+  /* Bands behind cards, empty states, chips and the Information box. */
+  --color-sunken: light-dark(#eaf3e6, #0f2a1f);
+  /* Text. */
+  --color-ink: light-dark(#0f2a1f, #eef4ea);
+  /* Secondary text: descriptions, hints, dates, addresses. */
+  --color-muted: light-dark(#4a6657, #a9bdaf);
   /* Dividers and card edges. */
-  --color-line: light-dark(#e5e7eb, #374151);
-  /* Form field edges, which need to stand out more than a divider. */
-  --color-line-strong: light-dark(#d1d5db, #4b5563);
+  --color-line: light-dark(#d3e6cc, #26402f);
+  /* Form field edges, which need 3:1 against their background. */
+  --color-line-strong: light-dark(#5f8070, #5f8470);
 
-  /* The main button on a page. */
-  --color-primary: light-dark(#111827, #f3f4f6);
-  --color-on-primary: light-dark(#ffffff, #111827);
+  /* The main button, the active tab and the selected pill. */
+  --color-primary: light-dark(#143628, #d3e6cc);
+  --color-on-primary: light-dark(#ffffff, #0f2a1f);
+
+  /* The pine band at the top of a page. */
+  --color-header: light-dark(#143628, #0f2a1f);
+
+  /*
+   * Honey, the one warm thing: the Subscribe button and the unread badge.
+   * Never text: accent-coloured text is accent-ink, on a tag's accent-soft.
+   */
+  --color-accent: light-dark(#e0a526, #e0a526);
+  /* Text on an accent background, such as the Inbox's unread badge. */
+  --color-on-accent: light-dark(#0f2a1f, #0f2a1f);
+  /* Accent-coloured text on surface or raised, for short tags only. */
+  --color-accent-ink: light-dark(#7a5200, #f2c14e);
+  /* A quiet accent tint behind a tag. */
+  --color-accent-soft: light-dark(#fff1cc, #2e2608);
 
   /* Errors, and buttons that destroy something. */
-  --color-danger: light-dark(#b91c1c, #fca5a5);
-  --color-danger-solid: light-dark(#b91c1c, #dc2626);
+  --color-danger: light-dark(#b3261e, #ffb4a8);
+  --color-danger-solid: light-dark(#b3261e, #c8372a);
   --color-on-danger: light-dark(#ffffff, #ffffff);
-  --color-danger-soft: light-dark(#fef2f2, #450a0a);
-  --color-danger-line: light-dark(#fca5a5, #991b1b);
+  --color-danger-soft: light-dark(#fde6e1, #3a1511);
+  --color-danger-line: light-dark(#e5533f, #8a2c22);
 
-  /* A warning box. */
-  --color-warning-soft: light-dark(#fffbeb, #451a03);
-  --color-warning-line: light-dark(#fcd34d, #92400e);
+  /* A warning box. Its text is ink. */
+  --color-warning-soft: light-dark(#fff4d6, #33270a);
+  --color-warning-line: light-dark(#e0b84a, #8a6a12);
 
-  /* Something new, such as an unread Notification. */
-  --color-accent: light-dark(#1d4ed8, #93c5fd);
-  /* Text on an accent background, such as the Inbox's unread badge. */
-  --color-on-accent: light-dark(#ffffff, #111827);
+  /* The focus ring: 2px with a 2px gap. Ink, not coral, so it never looks like an error. */
+  --color-focus: light-dark(#0f2a1f, #d3e6cc);
+
+  /*
+   * Body text is Inter; titles, Vendor and Product names and prices are
+   * Bricolage Grotesque (`font-display`). Both are self-hosted in
+   * app/fonts/fonts.css, with an Arial fallback sized to match each, so text
+   * doesn't jump when the font arrives.
+   */
+  --font-sans: "Inter", "Inter fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    "Bricolage Grotesque", "Bricolage Grotesque fallback", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
@@ -65,9 +95,24 @@
 body {
   background-color: var(--color-surface);
   color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 dialog {
   background-color: var(--color-raised);
   color: var(--color-ink);
+}
+
+/*
+ * Page and section titles, and Vendor and Product names, which pages write as
+ * headings. In the base layer, so a heading's own `font-*` class still wins.
+ */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
 }

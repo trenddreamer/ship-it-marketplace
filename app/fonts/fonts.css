@@ -9,8 +9,8 @@
  * "Milošević"; its unicode-range keeps it from downloading until a page uses
  * one. Each file is variable, so one file covers every weight §3 uses.
  *
- * Nothing imports this yet. The groundwork Ticket that adopts DESIGN.md does,
- * and adds §3's metric-matched Arial fallback.
+ * app/app.css imports this, and app/modules/theme/theme.css names the
+ * families in `--font-sans` and `--font-display`.
  */
 
 @font-face {
@@ -55,4 +55,30 @@
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
     U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
     U+A720-A7FF;
+}
+
+/*
+ * §3's metric-matched fallbacks: Arial, resized so a line of it takes the
+ * space a line of each family will, so the page doesn't shift when the font
+ * arrives. The overrides are computed from the latin files above with
+ * fontaine's readMetrics and generateFontFace, against Arial's metrics from
+ * @capsizecss/metrics; app/modules/theme/tests/fonts.test.ts recomputes them.
+ */
+
+@font-face {
+  font-family: "Bricolage Grotesque fallback";
+  src: local("Arial"), local("Arial Regular"), local("Arial-Regular"), local("ArialMT");
+  size-adjust: 111.0361%;
+  ascent-override: 83.7565%;
+  descent-override: 24.3164%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter fallback";
+  src: local("Arial"), local("Arial Regular"), local("Arial-Regular"), local("ArialMT");
+  size-adjust: 107.1194%;
+  ascent-override: 90.4365%;
+  descent-override: 22.518%;
+  line-gap-override: 0%;
 }

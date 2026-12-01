@@ -5,8 +5,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { demo, signIn, signOut } from "../helpers";
 
 // The theme's page background (app/modules/theme/theme.css) in each scheme.
-const lightPage = "rgb(255, 255, 255)";
-const darkPage = "rgb(17, 24, 39)";
+const lightPage = "rgb(251, 250, 246)";
+const darkPage = "rgb(12, 27, 20)";
 
 async function pickNextTheme(page: Page, picked: string) {
   await page.getByRole("button", { name: /^Theme:/ }).click();

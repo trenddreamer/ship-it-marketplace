@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 // pages that use it, as text.
 const appDir = join(import.meta.dirname, "../../..");
 const themeCss = readFileSync(join(appDir, "modules/theme/theme.css"), "utf8");
+const designMd = readFileSync(join(appDir, "../DESIGN.md"), "utf8");
 
 type Scheme = "light" | "dark";
 
@@ -17,6 +18,23 @@ function themeColours(): Map<string, Record<Scheme, string>> {
       /^light-dark\((#[0-9a-f]{6}),\s*(#[0-9a-f]{6})\)$/.exec(value.trim()) ?? [];
     if (!light || !dark) throw new Error(`--color-${name} is not light-dark(#rrggbb, #rrggbb)`);
     colours.set(name, { light, dark });
+  }
+  return colours;
+}
+
+/**
+ * The rows of DESIGN.md's table under `heading`, `| \`name\` | \`#light\` | \`#dark\` | ... |`,
+ * as name to light and dark, in lower case as theme.css writes them.
+ */
+function designColours(heading: string): Map<string, Record<Scheme, string>> {
+  const start = designMd.indexOf(`\n${heading}\n`);
+  if (start < 0) throw new Error(`DESIGN.md has no "${heading}"`);
+  const section = designMd.slice(start + 1).split(/\n#{2,3} /)[0] ?? "";
+  const colours = new Map<string, Record<Scheme, string>>();
+  for (const [, name = "", light = "", dark = ""] of section.matchAll(
+    /^\| `([a-z-]+)`[^|]*\| `(#[0-9A-Fa-f]{6})` \| `(#[0-9A-Fa-f]{6})` \|/gm,
+  )) {
+    colours.set(name, { light: light.toLowerCase(), dark: dark.toLowerCase() });
   }
   return colours;
 }
@@ -64,6 +82,19 @@ describe("the theme", () => {
     );
   });
 
+  it("has every colour DESIGN.md §2.2 names, with its light and dark values", () => {
+    const named = designColours("### 2.2 Named colours");
+    expect(named.size).toBeGreaterThanOrEqual(22);
+    expect(Object.fromEntries(themeColours())).toEqual(Object.fromEntries(named));
+  });
+
+  it("takes its accent from DESIGN.md §2.3, Honey", () => {
+    const honey = designColours("### 2.3 The accent: Honey");
+    expect([...honey.keys()]).toEqual(["accent", "on-accent", "accent-ink", "accent-soft"]);
+    for (const [name, value] of honey) expect(themeColours().get(name)).toEqual(value);
+    expect(colour("accent", "light")).toBe("#e0a526");
+  });
+
   it("follows the OS setting for light or dark", () => {
     expect(declarations(":root")).toMatchObject({ "color-scheme": "light dark" });
   });
@@ -93,21 +124,33 @@ describe("the theme", () => {
     });
   });
 
-  // Text on a background, as the pages use them. WCAG AA asks for 4.5:1.
+  // Text on a background, as DESIGN.md uses them. §9 asks for 4.5:1.
   const textPairs: [text: string, background: string][] = [
-    ["ink", "surface"],
-    ["ink", "raised"],
-    ["muted", "surface"],
-    ["muted", "raised"],
+    ...(["surface", "raised", "sunken"] as const).flatMap((background) => [
+      ["ink", background] as [string, string],
+      ["muted", background] as [string, string],
+    ]),
     ["on-primary", "primary"],
-    ["on-danger", "danger-solid"],
+    ["on-accent", "accent"],
+    ["accent-ink", "surface"],
+    ["accent-ink", "raised"],
+    ["accent-ink", "accent-soft"],
     ["danger", "surface"],
     ["danger", "raised"],
     ["danger", "danger-soft"],
+    ["on-danger", "danger-solid"],
+    ["ink", "danger-soft"],
     ["ink", "warning-soft"],
-    ["accent", "surface"],
-    ["on-accent", "accent"],
   ];
+  // A control's edge or the focus ring, on what it sits on. §9 asks for 3:1.
+  // `line`, `danger-line` and `warning-line` are decorative edges, not
+  // controls', so they aren't held to it.
+  const edgePairs: [edge: string, background: string][] = (
+    ["surface", "raised", "sunken"] as const
+  ).flatMap((background) => [
+    ["line-strong", background] as [string, string],
+    ["focus", background] as [string, string],
+  ]);
   for (const scheme of ["light", "dark"] as const) {
     for (const [text, background] of textPairs) {
       it(`keeps ${text} on ${background} readable in the ${scheme} scheme`, () => {
@@ -116,7 +159,27 @@ describe("the theme", () => {
         );
       });
     }
+    for (const [edge, background] of edgePairs) {
+      it(`sets ${edge} apart from ${background} in the ${scheme} scheme`, () => {
+        expect(contrast(colour(edge, scheme), colour(background, scheme))).toBeGreaterThanOrEqual(
+          3,
+        );
+      });
+    }
   }
+
+  it("measures contrast as WCAG does", () => {
+    // DESIGN.md §2.2's own figures.
+    expect(contrast(colour("ink", "light"), colour("surface", "light"))).toBeCloseTo(14.7, 1);
+    expect(contrast(colour("line-strong", "dark"), colour("raised", "dark"))).toBeCloseTo(3.6, 1);
+    expect(contrast("#000000", "#ffffff")).toBeCloseTo(21, 5);
+  });
+
+  it("never uses the accent as text, since Honey is too light to read on the page", () => {
+    expect(contrast(colour("accent", "light"), colour("surface", "light"))).toBeLessThan(4.5);
+    const offenders = pages().filter(([, source]) => /\btext-accent\b(?!-)/.test(source));
+    expect(offenders.map(([path]) => path)).toEqual([]);
+  });
 
   it("sets the primary button apart from the page in both schemes", () => {
     for (const scheme of ["light", "dark"] as const) {
