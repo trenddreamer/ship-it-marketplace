@@ -59,7 +59,7 @@ The linter checks `import ... from` statements. These reach internals without it
 
 ### Tests live in `tests/` and go through the entry points
 
-- Test files live in `<module>/tests/`, nowhere else. The linter enforces this only for files named `*.test.*`. A test named any other way (e.g. `*.spec.ts`) slips past it, so name every test `*.test.ts` or `*.test.tsx`.
+- Test files live in `<module>/tests/`, nowhere else. Two places are outside `app/` and not modules: the journey in `e2e/`, and the tests of the repo's own checks in `scripts/tests/`, which test a script by running it. The linter enforces this only for files named `*.test.*`. A test named any other way (e.g. `*.spec.ts`) slips past it, so name every test `*.test.ts` or `*.test.tsx`.
 - Don't `vi.mock` (or otherwise stub) another file by a path into a module's subfolder, including the module under test. `vi.mock("../lib/impl")` couples the test to internals and the linter can't see it. Mock only at the module's seams: the things it receives or the modules it imports through their entry points.
 - Don't add an export to an entry point just so a test can reach it. If a test needs it, either it is part of the interface or the test should go through the interface that uses it.
 
