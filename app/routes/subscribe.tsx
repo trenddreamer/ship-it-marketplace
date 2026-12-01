@@ -76,8 +76,8 @@ export default function Subscribe({ loaderData, actionData }: Route.ComponentPro
         From {product.vendorName}. {product.description}
       </p>
       <p className="mt-4">
-        <span className="font-semibold">{product.price}</span> per Delivery. Your first Delivery is
-        due tomorrow.
+        <span className="font-display font-semibold">{product.price}</span> per Delivery. Your first
+        Delivery is due tomorrow.
       </p>
       <Form method="post" className="mt-6 space-y-4">
         <FormError message={actionData?.formError} />

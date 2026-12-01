@@ -48,7 +48,7 @@ export function DueDeliveries({
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="font-semibold">{delivery.price}</p>
+                  <p className="font-display font-semibold">{delivery.price}</p>
                   <Form method="post" className="mt-1">
                     <input type="hidden" name="deliveryId" value={delivery.id} />
                     <button

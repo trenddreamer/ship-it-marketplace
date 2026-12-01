@@ -174,7 +174,7 @@ export default function VendorPage({ loaderData, actionData }: Route.ComponentPr
                   <StopLinks product={product} />
                 </div>
                 <p className="shrink-0 text-right">
-                  <span className="font-semibold">{product.price}</span>
+                  <span className="font-display font-semibold">{product.price}</span>
                   <span className="block text-xs text-muted">per Delivery</span>
                   <Link
                     to={`/vendor/products/${product.id}/price`}

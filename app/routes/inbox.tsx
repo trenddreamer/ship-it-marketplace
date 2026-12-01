@@ -44,7 +44,7 @@ export default function InboxPage({ loaderData }: Route.ComponentProps) {
               <span className={notification.unread ? "flex-1 font-semibold" : "flex-1"}>
                 {notification.message}
               </span>
-              {notification.unread && <span className="text-sm text-accent">New</span>}
+              {notification.unread && <span className="text-sm text-accent-ink">New</span>}
               <time dateTime={notification.sentAt} className="text-sm text-muted">
                 {notification.sentAtText}
               </time>

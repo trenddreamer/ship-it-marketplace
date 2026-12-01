@@ -95,7 +95,7 @@ export default function Subscriptions({ loaderData, actionData }: Route.Componen
                   </p>
                 </div>
                 <p className="shrink-0 text-right">
-                  <span className="font-semibold">{subscription.price}</span>
+                  <span className="font-display font-semibold">{subscription.price}</span>
                   <span className="block text-xs text-muted">per Delivery</span>
                 </p>
               </div>

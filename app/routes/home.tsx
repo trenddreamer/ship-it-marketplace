@@ -80,7 +80,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                         <p className="text-sm text-muted">{product.description}</p>
                       </div>
                       <p className="shrink-0 text-right">
-                        <span className="font-semibold">{product.price}</span>
+                        <span className="font-display font-semibold">{product.price}</span>
                         <span className="block text-xs text-muted">per Delivery</span>
                         {canSubscribe && (
                           <Link
