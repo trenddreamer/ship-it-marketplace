@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useFetcher, useLocation, useMatches } from "reac
 import { currentAccount } from "~/accounts.server";
 import { AccountMenu } from "~/components/account-menu";
 import { InboxIcon, linkIcons } from "~/components/nav-icons";
+import { TextField } from "~/components/text-field";
 import { ThemeToggle } from "~/components/theme-toggle";
 import { db } from "~/db/client.server";
 import { demo } from "~/demo.server";
@@ -188,22 +189,15 @@ function Feedback() {
             className="mt-3 space-y-3"
           >
             <input type="hidden" name="page" value={pathname} />
-            <label className="block">
-              <span className="text-muted">What's wrong, or what could be better?</span>
-              <textarea
-                name="text"
-                required
-                minLength={feedbackTextLength.min}
-                maxLength={feedbackTextLength.max}
-                rows={5}
-                className="mt-1 block w-full rounded border border-line-strong p-2"
-              />
-            </label>
-            {result?.kind === "invalid" && (
-              <p role="alert" className="text-danger">
-                {result.reason}
-              </p>
-            )}
+            <TextField
+              label="What's wrong, or what could be better?"
+              name="text"
+              multiline
+              rows={5}
+              minLength={feedbackTextLength.min}
+              maxLength={feedbackTextLength.max}
+              errors={result?.kind === "invalid" ? [result.reason] : undefined}
+            />
             {result?.kind === "failed" && (
               <p role="alert" className="text-danger">
                 Couldn't send your feedback. Try again in a moment.

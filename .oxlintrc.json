@@ -20,7 +20,22 @@
         "allow": ["**/*.css"]
       }
     ],
-    "vitest/require-to-throw-message": "off"
+    "vitest/require-to-throw-message": "off",
+    "react/forbid-elements": [
+      "error",
+      {
+        "forbid": [
+          {
+            "element": "select",
+            "message": "use SelectField from ~/components/select-field: a raw <select> loses its label's link and aria-invalid on errors"
+          },
+          {
+            "element": "textarea",
+            "message": "use TextField (multiline) from ~/components/text-field: a raw <textarea> loses its label's link and aria-invalid on errors"
+          }
+        ]
+      }
+    ]
   },
   "ignorePatterns": [
     "build/**",
@@ -28,5 +43,13 @@
     "data/**",
     "app/db/migrations/**",
     ".claude/worktrees/**"
+  ],
+  "overrides": [
+    {
+      "files": ["app/components/**"],
+      "rules": {
+        "react/forbid-elements": "off"
+      }
+    }
   ]
 }

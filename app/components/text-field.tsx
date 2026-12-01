@@ -6,6 +6,10 @@ interface TextFieldProps {
   type?: "text" | "email" | "password";
   autoComplete?: string;
   multiline?: boolean;
+  /** How many lines a multiline field shows. */
+  rows?: number;
+  minLength?: number;
+  maxLength?: number;
   /** What the field starts with, e.g. the value being changed. */
   defaultValue?: string;
   /** The field's errors from the action, shown under it. */
@@ -19,6 +23,9 @@ export function TextField({
   type = "text",
   autoComplete,
   multiline,
+  rows = 3,
+  minLength,
+  maxLength,
   defaultValue,
   errors,
 }: TextFieldProps) {
@@ -26,9 +33,22 @@ export function TextField({
     <Field label={label} name={name} errors={errors}>
       {(control) =>
         multiline ? (
-          <textarea rows={3} defaultValue={defaultValue} {...control} />
+          <textarea
+            rows={rows}
+            minLength={minLength}
+            maxLength={maxLength}
+            defaultValue={defaultValue}
+            {...control}
+          />
         ) : (
-          <input type={type} autoComplete={autoComplete} defaultValue={defaultValue} {...control} />
+          <input
+            type={type}
+            autoComplete={autoComplete}
+            minLength={minLength}
+            maxLength={maxLength}
+            defaultValue={defaultValue}
+            {...control}
+          />
         )
       }
     </Field>
