@@ -1,5 +1,5 @@
 // Test fixture: a fresh in-memory Marketplace database (from ~/db/fresh-database), with helpers that add Vendors, Products, Customers and
-// Subscriptions through the modules that own them, and ship Deliveries.
+// Subscriptions through the modules that own them, and hand over Deliveries.
 import { eq } from "drizzle-orm";
 import * as schema from "~/db/schema";
 import {
@@ -10,7 +10,7 @@ import {
 } from "~/modules/accounts";
 import type { CalendarDate } from "~/modules/calendar";
 import { addProduct, type NewProduct } from "~/modules/catalogue";
-import { createDueDeliveries, listVendorDueDeliveries, shipDelivery } from "~/modules/deliveries";
+import { createDueDeliveries, listVendorDueDeliveries, markHandedOver } from "~/modules/deliveries";
 import { listCustomerSubscriptions, subscribe } from "~/modules/subscriptions";
 import type { MarketplaceDatabase } from "~/db/database";
 
@@ -100,17 +100,17 @@ export async function addSubscription(
 }
 
 /**
- * Makes the Deliveries due by `today` fall due, then ships every one of the
- * Vendor's due Deliveries on `today`, so each is charged.
+ * Makes the Deliveries due by `today` fall due, then marks every one of the
+ * Vendor's due Deliveries handed over on `today`, so each is charged.
  */
-export async function shipAllDue(
+export async function markAllDueHandedOver(
   database: MarketplaceDatabase,
   vendorId: number,
   today: CalendarDate,
 ): Promise<void> {
   await createDueDeliveries(database, today);
   for (const delivery of await listVendorDueDeliveries(database, vendorId)) {
-    const result = await shipDelivery(database, vendorId, delivery.id, today);
-    if (!result.ok) throw new Error(`shipping failed: ${result.error}`);
+    const result = await markHandedOver(database, vendorId, delivery.id, today);
+    if (!result.ok) throw new Error(`marking handed over failed: ${result.error}`);
   }
 }

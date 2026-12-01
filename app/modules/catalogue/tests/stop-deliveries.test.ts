@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { listCustomerCharges } from "~/modules/charges";
-import { createDueDeliveries, listVendorDueDeliveries, shipDelivery } from "~/modules/deliveries";
+import { createDueDeliveries, listVendorDueDeliveries, markHandedOver } from "~/modules/deliveries";
 import type { VendorStop } from "~/modules/subscriptions";
 import { stopSelling } from "../index";
 import { eggsWithSubscriptions } from "./subscribed-eggs";
@@ -41,15 +41,15 @@ describe("Deliveries when a Vendor stops", () => {
     ]);
   });
 
-  it("can still be shipped and charged once the Product stopped", async () => {
+  it("can still be handed over and charged once the Product stopped", async () => {
     const { database, karoo, eggs, thandi } = await eggsWithSubscriptions();
     await createDueDeliveries(database, "2026-11-10");
     await stopSelling(database, karoo, { productId: eggs, deliverySchedule: null }, "2026-11-20");
 
     const [first] = await listVendorDueDeliveries(database, karoo);
-    const shipped = await shipDelivery(database, karoo, first!.id, "2026-11-21");
+    const handedOver = await markHandedOver(database, karoo, first!.id, "2026-11-21");
 
-    expect(shipped).toEqual({ ok: true });
+    expect(handedOver).toEqual({ ok: true });
     expect(await listCustomerCharges(database, thandi)).toMatchObject([
       { productName: "Free-range eggs", amountCents: 15000, chargedOn: "2026-11-21" },
     ]);

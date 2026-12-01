@@ -6,7 +6,7 @@ import {
   addVendor,
   addVendorProduct,
   freshDatabase,
-  shipAllDue,
+  markAllDueHandedOver,
 } from "./database";
 
 async function twoVendorsTwoCustomers() {
@@ -29,9 +29,9 @@ async function twoVendorsTwoCustomers() {
 describe("a Customer's Charges", () => {
   it("lists only their own, newest first, with the Product, Vendor, amount and date", async () => {
     const { database, karoo, coffee, thandi, sipho } = await twoVendorsTwoCustomers();
-    await shipAllDue(database, karoo, "2026-11-03");
-    await shipAllDue(database, coffee, "2026-11-04");
-    await shipAllDue(database, karoo, "2026-11-09");
+    await markAllDueHandedOver(database, karoo, "2026-11-03");
+    await markAllDueHandedOver(database, coffee, "2026-11-04");
+    await markAllDueHandedOver(database, karoo, "2026-11-09");
 
     expect(await listCustomerCharges(database, thandi)).toEqual([
       {
@@ -66,8 +66,8 @@ describe("a Customer's Charges", () => {
 
   it("lists Charges made on the same day latest first", async () => {
     const { database, karoo, coffee, thandi } = await twoVendorsTwoCustomers();
-    await shipAllDue(database, coffee, "2026-11-04");
-    await shipAllDue(database, karoo, "2026-11-04");
+    await markAllDueHandedOver(database, coffee, "2026-11-04");
+    await markAllDueHandedOver(database, karoo, "2026-11-04");
 
     expect(await listCustomerCharges(database, thandi)).toMatchObject([
       { productName: "Free-range eggs" },
@@ -75,7 +75,7 @@ describe("a Customer's Charges", () => {
     ]);
   });
 
-  it("is empty before anything ships", async () => {
+  it("is empty before anything is handed over", async () => {
     const { database, thandi } = await twoVendorsTwoCustomers();
 
     expect(await listCustomerCharges(database, thandi)).toEqual([]);
@@ -85,9 +85,9 @@ describe("a Customer's Charges", () => {
 describe("a Vendor's Charges", () => {
   it("lists the Charges for their Products only, newest first", async () => {
     const { database, karoo, coffee } = await twoVendorsTwoCustomers();
-    await shipAllDue(database, karoo, "2026-11-03");
-    await shipAllDue(database, coffee, "2026-11-04");
-    await shipAllDue(database, karoo, "2026-11-09");
+    await markAllDueHandedOver(database, karoo, "2026-11-03");
+    await markAllDueHandedOver(database, coffee, "2026-11-04");
+    await markAllDueHandedOver(database, karoo, "2026-11-09");
 
     expect(await listVendorCharges(database, karoo)).toEqual([
       {

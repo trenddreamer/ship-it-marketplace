@@ -5,7 +5,7 @@ import type { SavedDeliveryAddress } from "~/modules/accounts";
 import { formatPrice } from "~/modules/price";
 import type { MarketplaceDatabase } from "~/db/database";
 
-/** A Delivery that has fallen due and isn't shipped yet, as its Vendor sees it. */
+/** A Delivery that has fallen due and isn't handed over yet, as its Vendor sees it. */
 export interface DueDelivery {
   id: number;
   dueOn: CalendarDate;
@@ -20,7 +20,7 @@ export interface DueDelivery {
 }
 
 /**
- * A Vendor's Deliveries that have fallen due and aren't shipped yet, across
+ * A Vendor's Deliveries that have fallen due and aren't handed over yet, across
  * all their Products, oldest due date first.
  */
 export async function listVendorDueDeliveries(

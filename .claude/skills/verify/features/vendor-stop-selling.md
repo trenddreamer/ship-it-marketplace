@@ -4,7 +4,7 @@ A Vendor stops selling a Product, for good: it leaves their Vendor page and the 
 
 ## Starting state
 
-A fresh seed. Signed in as the Vendor `coffee@ship-it.test` / `vendor-password` (Cape Town Coffee Roasters). Its "House espresso blend (500 g)" has one active Subscription, `customer@ship-it.test`'s, every two weeks. To show that a Delivery already due still stands, run the daily job as if tomorrow were today first, so the espresso's first Delivery is due (as in `vendor-mark-shipped.md`):
+A fresh seed. Signed in as the Vendor `coffee@ship-it.test` / `vendor-password` (Cape Town Coffee Roasters). Its "House espresso blend (500 g)" has one active Subscription, `customer@ship-it.test`'s, every two weeks. To show that a Delivery already due still stands, run the daily job as if tomorrow were today first, so the espresso's first Delivery is due (as in `vendor-mark-handed-over.md`):
 
 ```bash
 source $RUN/env
@@ -48,7 +48,7 @@ $B open "$URL/?q=espresso"; $B wait --text "No Vendors match your search."
 ## Expected result
 
 - The confirm page: heading "Stop selling House espresso blend (500 g)?", and the alert "This will cancel 1 active Subscription, and tell each Customer why. Deliveries already due still stand. You can't undo it: to sell it again, add it again." A "Stop selling" button, and a "Keep it" link back to `/vendor` that changes nothing.
-- After "Stop selling": URL `/vendor`. "Your Products" lists only "Single-origin filter (250 g)". "Deliveries due" still lists "House espresso blend (500 g)", "Due <tomorrow>", "To customer@ship-it.test, ...", "R 210,00" with "Mark shipped": it can still be shipped and charged.
+- After "Stop selling": URL `/vendor`. "Your Products" lists only "Single-origin filter (250 g)". "Deliveries due" still lists "House espresso blend (500 g)", "Due <tomorrow>", "To customer@ship-it.test, ...", "R 210,00" with "Mark handed over": it can still be handed over and charged.
 - The Customer's Inbox, first item: "Cape Town Coffee Roasters cancelled your Subscription to House espresso blend (500 g): it stopped selling it."
 - The Customer's `/subscriptions`: the espresso comes last, "From Cape Town Coffee Roasters, delivered Every two weeks", "Cancelled on <today>", with no "Cancel Subscription" or "Switch schedule". No more Deliveries fall due under it.
 - The home page no longer shows it: `/?q=espresso` reads "No Vendors match your search.", and its `/products/<id>/subscribe` page answers 404.

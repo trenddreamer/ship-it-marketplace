@@ -52,7 +52,7 @@ _Avoid_: Frequency, cadence, interval
 
 **Delivery**:
 One handover of a Product to a Customer, under a Subscription or as a One-off Delivery: delivered to the Customer's Delivery Address, or collected at a Collection Point. A Delivery is due on its scheduled date and handed over once the Vendor marks it so; the Customer is charged only when it is handed over. When a Delivery falls due it records the Price it will be charged, which is the old Price if it falls due inside a Notice Period.
-_Avoid_: Shipment, collection, order, box
+_Avoid_: Shipment, shipped, collection, order, box
 
 **Charge**:
 What a Customer pays for one Delivery that was handed over: the Price the Delivery recorded, on the day the Vendor marked it handed over. A Delivery gets exactly one Charge, at the moment it is marked handed over. Payments are simulated, so a Charge never fails and is never refunded. The Vendor earns the whole Charge.

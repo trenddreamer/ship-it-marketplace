@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countUnread, notifyAdmins, openInbox, sendNotification } from "../index";
+import * as schema from "~/db/schema";
 import { addAccount, freshDatabase } from "./database";
 
 const awaitingApproval = {
@@ -53,5 +54,41 @@ describe("sending Notifications", () => {
     });
 
     expect(await countUnread(database, admin)).toBe(2);
+  });
+
+  it("says a Delivery was handed over, under the kind it has always been stored as", async () => {
+    const database = await freshDatabase();
+    const customer = await addAccount(database, "customer@example.test", "customer");
+
+    await sendNotification(database, customer, {
+      kind: "delivery-shipped",
+      vendorName: "Karoo Farm",
+      productName: "Free-range eggs",
+      dueOn: "2 November 2026",
+      amount: "R 99,50",
+    });
+
+    expect(await openInbox(database, customer)).toMatchObject([
+      {
+        kind: "delivery-shipped",
+        message:
+          "Karoo Farm handed over your Free-range eggs, due 2 November 2026. You were charged R 99,50.",
+      },
+    ]);
+  });
+
+  it("keeps the words a Notification was sent with", async () => {
+    const database = await freshDatabase();
+    const customer = await addAccount(database, "customer@example.test", "customer");
+    const sentBeforeTheWordsChanged =
+      "Karoo Farm shipped your Free-range eggs, due 2 November 2026. You were charged R 99,50.";
+    await database
+      .insert(schema.notifications)
+      .values({ accountId: customer, kind: "delivery-shipped", message: sentBeforeTheWordsChanged })
+      .run();
+
+    expect((await openInbox(database, customer)).map((n) => n.message)).toEqual([
+      sentBeforeTheWordsChanged,
+    ]);
   });
 });

@@ -6,27 +6,27 @@ import { sendNotification } from "~/modules/notifications";
 import { formatPrice } from "~/modules/price";
 import type { MarketplaceDatabase } from "~/db/database";
 
-export type ShipResult = { ok: true } | { ok: false; error: ShipRefusal };
+export type MarkHandedOverResult = { ok: true } | { ok: false; error: MarkHandedOverRefusal };
 
 /**
- * Why marking shipped was refused: the Delivery isn't one of the Vendor's, or
- * it was marked shipped already (a Delivery ships, and is charged, once).
+ * Why marking handed over was refused: the Delivery isn't one of the Vendor's, or
+ * it was marked handed over already (a Delivery is handed over, and charged, once).
  */
-export type ShipRefusal = "delivery-not-found" | "already-shipped";
+export type MarkHandedOverRefusal = "delivery-not-found" | "already-handed-over";
 
 /**
- * A Vendor marks one of their due Deliveries shipped on `today`. In the same
+ * A Vendor marks one of their due Deliveries handed over on `today`. In the same
  * transaction the Customer is charged the Price the Delivery recorded, and
- * notified. A
- * Delivery that fell due before its Subscription was cancelled still ships.
+ * notified. A Delivery that fell due before its Subscription was cancelled is
+ * still handed over.
  */
-export async function shipDelivery(
+export async function markHandedOver(
   database: MarketplaceDatabase,
   vendorId: number,
   deliveryId: number,
   today: CalendarDate,
-): Promise<ShipResult> {
-  return database.transaction(async (tx): Promise<ShipResult> => {
+): Promise<MarkHandedOverResult> {
+  return database.transaction(async (tx): Promise<MarkHandedOverResult> => {
     const [delivery] = await tx
       .select({
         customerId: subscriptions.accountId,
@@ -42,13 +42,13 @@ export async function shipDelivery(
       .where(and(eq(deliveries.id, deliveryId), eq(products.vendorId, vendorId)))
       .all();
     if (!delivery) return { ok: false, error: "delivery-not-found" };
-    // Conditional, so two attempts at once can't both ship it.
-    const shipped = await tx
+    // Conditional, so two attempts at once can't both mark it.
+    const handedOver = await tx
       .update(deliveries)
       .set({ shippedOn: today })
       .where(and(eq(deliveries.id, deliveryId), isNull(deliveries.shippedOn)))
       .run();
-    if (shipped.rowsAffected === 0) return { ok: false, error: "already-shipped" };
+    if (handedOver.rowsAffected === 0) return { ok: false, error: "already-handed-over" };
     const charge = await chargeDelivery(tx, deliveryId, today);
     await sendNotification(tx, delivery.customerId, {
       kind: "delivery-shipped",

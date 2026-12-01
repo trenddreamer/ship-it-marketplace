@@ -1,12 +1,12 @@
 // Journey steps (see e2e/journey.test.ts, which runs them in order):
-// Time moves on: Deliveries fall due, Vendors ship and charge them, and Prices change.
+// Time moves on: Deliveries fall due, Vendors hand them over and charge them, and Prices change.
 import { expect, test } from "@playwright/test";
 import {
   demo,
   johannesburgDay,
   johannesburgIsoDay,
   johannesburgTomorrow,
-  markShipped,
+  markHandedOver,
   newCustomer,
   rooibosVendor,
   runDueDeliveriesJob,
@@ -34,11 +34,11 @@ export function deliveryAndPriceSteps() {
     await expect(due).toContainText("R 65,50");
   });
 
-  test("the Vendor ships it, and the Customer sees the Charge and the Notification", async ({
+  test("the Vendor hands it over, and the Customer sees the Charge and the Notification", async ({
     page,
   }) => {
     await signIn(page, rooibosVendor);
-    await markShipped(page, "Rooibos chai (100 g)", newCustomer.email);
+    await markHandedOver(page, "Rooibos chai (100 g)", newCustomer.email);
     const vendorCharges = page.getByRole("region", { name: "Charges" }).getByRole("listitem");
     await expect(vendorCharges).toHaveCount(1);
     await expect(vendorCharges).toContainText(`Rooibos chai (100 g)${newCustomer.email}`);
@@ -48,7 +48,7 @@ export function deliveryAndPriceSteps() {
     await signIn(page, newCustomer);
     await page.getByRole("link", { name: /^Inbox/ }).click();
     await expect(page.getByRole("listitem").first()).toContainText(
-      `Cederberg Rooibos shipped your Rooibos chai (100 g), due ${johannesburgTomorrow()}. You were charged R 65,50.`,
+      `Cederberg Rooibos handed over your Rooibos chai (100 g), due ${johannesburgTomorrow()}. You were charged R 65,50.`,
     );
     await page.getByRole("link", { name: "Charges", exact: true }).click();
     const charges = page.getByRole("main").getByRole("listitem");
@@ -112,7 +112,7 @@ export function deliveryAndPriceSteps() {
     await expect(due).toContainText(`Due ${johannesburgTomorrow()}`);
     await expect(due).toContainText(`To ${demo.customer.email}`);
     await expect(due).toContainText("R 65,50");
-    await markShipped(page, chai, demo.customer.email);
+    await markHandedOver(page, chai, demo.customer.email);
     await signOut(page);
 
     await signIn(page, demo.customer);
