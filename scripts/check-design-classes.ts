@@ -25,16 +25,19 @@ export interface OffDesignClass {
 
 /**
  * The off-design classes in a source file: whole class tokens in its
- * double-quoted and template strings, with or without variants (`md:italic`)
- * and `!`. A token that only contains one, such as `not-italic`, passes, and
+ * double-quoted and template strings, including strings inside a template's
+ * `${…}`, with or without variants (`md:italic`) and `!`. A token that only contains one, such as `not-italic`, passes, and
  * so do words outside strings, such as this comment's.
  */
 export function offDesignClasses(source: string): OffDesignClass[] {
   const found: OffDesignClass[] = [];
   for (const string of source.matchAll(/"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g)) {
     let offset = string.index + 1;
-    for (const token of string[0].slice(1, -1).split(/(\s+)/)) {
-      offset += token.length;
+    for (const word of string[0].slice(1, -1).split(/(\s+)/)) {
+      offset += word.length;
+      // In a template, a string inside `${…}` leaves its quotes and braces on
+      // the words next to them: `${a ? "italic` and `font-mono" : ""}`.
+      const token = word.replace(/^[^\w!:-]+|[^\w!-]+$/g, "");
       const utility = token.replace(/^(?:\S*:)?!?/, "").replace(/!$/, "");
       const rule = Object.hasOwn(offDesign, utility) ? offDesign[utility] : undefined;
       if (rule === undefined) continue;

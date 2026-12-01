@@ -30,6 +30,13 @@ describe("offDesignClasses", () => {
     ]);
   });
 
+  it("finds them in strings inside a template's expressions", () => {
+    const source =
+      'const c = `mt-4 ${empty ? "italic text-muted" : ""} ${mono ? "font-mono" : ""}`;';
+
+    expect(offDesignClasses(source).map(({ token }) => token)).toEqual(["italic", "font-mono"]);
+  });
+
   it("passes classes that only contain the word, and words outside strings", () => {
     const source = [
       '<p className="not-italic font-monospace-ish text-muted">x</p>',
