@@ -1,3 +1,5 @@
+import { Price } from "./price";
+
 interface ShownCharge {
   id: number;
   productName: string;
@@ -21,7 +23,9 @@ export function ChargeList({ charges, empty }: { charges: ShownCharge[]; empty: 
             <p className="text-sm text-muted">{charge.party}</p>
             <p className="text-sm">Charged {charge.chargedOn}</p>
           </div>
-          <p className="shrink-0 font-display font-semibold">{charge.amount}</p>
+          <p className="shrink-0">
+            <Price>{charge.amount}</Price>
+          </p>
         </li>
       ))}
     </ul>

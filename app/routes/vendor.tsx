@@ -30,6 +30,7 @@ import {
 } from "~/modules/vendors";
 import { today } from "~/today.server";
 import type { Route } from "./+types/vendor";
+import { Price } from "~/components/price";
 
 export function meta(_: Route.MetaArgs) {
   return [{ title: "Your Vendor page · Marketplace" }];
@@ -174,7 +175,7 @@ export default function VendorPage({ loaderData, actionData }: Route.ComponentPr
                   <StopLinks product={product} />
                 </div>
                 <p className="shrink-0 text-right">
-                  <span className="font-display font-semibold">{product.price}</span>
+                  <Price>{product.price}</Price>
                   <span className="block text-xs text-muted">per Delivery</span>
                   <Link
                     to={`/vendor/products/${product.id}/price`}

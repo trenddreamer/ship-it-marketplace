@@ -4,6 +4,7 @@ import { HandoverSummary } from "~/components/handover-summary";
 import { db } from "~/db/client.server";
 import { searchQuerySchema, searchVendors } from "~/modules/search";
 import type { Route } from "./+types/home";
+import { Price } from "~/components/price";
 
 export function meta(_: Route.MetaArgs) {
   return [{ title: "Marketplace" }];
@@ -80,7 +81,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                         <p className="text-sm text-muted">{product.description}</p>
                       </div>
                       <p className="shrink-0 text-right">
-                        <span className="font-display font-semibold">{product.price}</span>
+                        <Price>{product.price}</Price>
                         <span className="block text-xs text-muted">per Delivery</span>
                         {canSubscribe && (
                           <Link

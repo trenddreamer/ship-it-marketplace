@@ -13,6 +13,7 @@ import {
 } from "~/modules/subscriptions";
 import { today } from "~/today.server";
 import type { Route } from "./+types/subscribe";
+import { Price } from "~/components/price";
 
 export function meta({ loaderData }: Route.MetaArgs) {
   return [{ title: `Subscribe to ${loaderData?.product.name ?? "a Product"} · Marketplace` }];
@@ -76,8 +77,7 @@ export default function Subscribe({ loaderData, actionData }: Route.ComponentPro
         From {product.vendorName}. {product.description}
       </p>
       <p className="mt-4">
-        <span className="font-display font-semibold">{product.price}</span> per Delivery. Your first
-        Delivery is due tomorrow.
+        <Price>{product.price}</Price> per Delivery. Your first Delivery is due tomorrow.
       </p>
       <Form method="post" className="mt-6 space-y-4">
         <FormError message={actionData?.formError} />

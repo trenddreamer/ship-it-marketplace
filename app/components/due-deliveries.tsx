@@ -1,6 +1,7 @@
 import { Form } from "react-router";
 import { FormError } from "~/components/text-field";
 import { deliveryAddressLine, type SavedDeliveryAddress } from "~/modules/accounts/client";
+import { Price } from "./price";
 
 interface ShownDelivery {
   id: number;
@@ -48,7 +49,9 @@ export function DueDeliveries({
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="font-display font-semibold">{delivery.price}</p>
+                  <p>
+                    <Price>{delivery.price}</Price>
+                  </p>
                   <Form method="post" className="mt-1">
                     <input type="hidden" name="deliveryId" value={delivery.id} />
                     <button
