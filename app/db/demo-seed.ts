@@ -210,7 +210,7 @@ async function seedVendor(
  * other than a lone first Admin. `location` names the database in that
  * error, e.g. its file path.
  */
-export async function seed(database: DB, location = "The database"): Promise<void> {
+export async function seed(database: DB, location: string): Promise<void> {
   const existingAdmin = await loneFirstAdmin(database, location);
   // Accounts go through the same sign-up as everyone's, so their passwords
   // are hashed the same way. That isn't one transaction: the modules' entry

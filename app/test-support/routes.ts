@@ -13,7 +13,7 @@
 import { RouterContextProvider } from "react-router";
 import { startSession } from "~/accounts.server";
 import { config } from "~/config.server";
-import { db } from "~/db/client.server";
+import { databaseLocation, db } from "~/db/client.server";
 import { seed } from "~/db/demo-seed";
 import { signIn } from "~/modules/accounts";
 import { defaultAdmin, demoCustomer, demoVendorPassword } from "~/modules/demo/accounts";
@@ -26,7 +26,7 @@ let seeded: Promise<void> | undefined;
 
 /** Seeds the test file's database with the demo's data, once. Every call below does it first. */
 export function seededDatabase(): Promise<void> {
-  seeded ??= seed(db, "The test database");
+  seeded ??= seed(db, databaseLocation);
   return seeded;
 }
 
