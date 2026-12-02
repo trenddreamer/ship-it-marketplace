@@ -8,11 +8,8 @@
 // second save then checks its rule and gets the module's usual refusal.
 import type { MarketplaceDatabase } from "~/db/database";
 
-type Transaction<T> = Parameters<MarketplaceDatabase["transaction"]>[0] extends (
-  tx: infer Tx,
-) => Promise<unknown>
-  ? (tx: Tx) => Promise<T>
-  : never;
+/** The `tx` that `database.transaction` hands its callback. */
+type Transaction = Parameters<Parameters<MarketplaceDatabase["transaction"]>[0]>[0];
 
 /** How many times BEGIN is tried before a busy database is reported as an error. */
 const beginAttempts = 5;
@@ -28,7 +25,7 @@ const firstBackoffMs = 25;
  */
 export async function writeTransaction<T>(
   database: MarketplaceDatabase,
-  run: Transaction<T>,
+  run: (tx: Transaction) => Promise<T>,
 ): Promise<T> {
   for (let attempt = 1; ; attempt++) {
     let started = false;
