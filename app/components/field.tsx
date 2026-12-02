@@ -34,7 +34,9 @@ interface FieldProps {
 /**
  * A labelled, required form field with its errors, shared by the app's
  * fields: the label above, the control, and the errors under it, tied to the
- * control for screen readers.
+ * control for screen readers. The errors are an alert, so a screen reader
+ * announces them even when the form posts through a fetcher and focus stays
+ * on its button.
  */
 export function Field({ label, name, id = name, inline, errors, children }: FieldProps) {
   const errorId = `${id}-errors`;
@@ -56,7 +58,7 @@ export function Field({ label, name, id = name, inline, errors, children }: Fiel
           : "mt-1 block w-full rounded border border-line-strong px-3 py-2",
       })}
       {invalid ? (
-        <p id={errorId} className="mt-1 text-sm text-danger">
+        <p id={errorId} role="alert" className="mt-1 text-sm text-danger">
           {errors?.join(" ")}
         </p>
       ) : null}
