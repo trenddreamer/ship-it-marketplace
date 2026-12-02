@@ -1,8 +1,9 @@
 // The demo's seed data, and `seed()`, which fills a freshly migrated, empty
 // database with it. Importing this runs nothing: `npm run db:seed` runs it on
 // the app's database (app/db/seed.ts), and route tests run it on a test's
-// (app/test-support/routes.ts). The data is realistic. Every agent run starts from a new database, migrated
-// and then seeded with this, so keep it deterministic and quick.
+// (app/test-support/routes.ts). The data is realistic. Every agent run
+// starts from a new database, migrated and then seeded with this, so keep it
+// deterministic and quick.
 //
 // It refuses to touch a database that already has rows, so it can never
 // wipe real data; only the first Admin may be there already, created by
