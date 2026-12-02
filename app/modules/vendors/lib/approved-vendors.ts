@@ -10,7 +10,7 @@ export interface ShownProduct {
   description: string;
   /** Price per Delivery in whole cents. */
   priceCents: number;
-  /** Price per Delivery formatted for display, e.g. "R 150,00". */
+  /** Price per Delivery formatted for display, e.g. "R150". */
   price: string;
 }
 

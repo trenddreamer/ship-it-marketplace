@@ -34,7 +34,7 @@ describe("marking a Delivery handed over", () => {
         productName: "Free-range eggs",
         vendorName: "Karoo Farm",
         amountCents: 9950,
-        amount: "R 99,50",
+        amount: "R99.50",
         chargedOn: "2026-11-04",
       },
     ]);
@@ -49,7 +49,7 @@ describe("marking a Delivery handed over", () => {
       {
         kind: "delivery-shipped",
         message:
-          "Karoo Farm handed over your Free-range eggs, due 2 November 2026. You were charged R 99,50.",
+          "Karoo Farm handed over your Free-range eggs, due 2 November 2026. You were charged R99.50.",
         unread: true,
       },
     ]);

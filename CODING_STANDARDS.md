@@ -89,7 +89,7 @@ Anything from outside the app (form data in an action, route params, query strin
 
 ### Prices are whole cents
 
-A Price is stored, passed around and computed on as whole, non-negative cents (an integer), never as a decimal or float. Validate one with `priceSchema` and show one with `formatPrice`, both from `app/modules/price/`. That gives the `en-ZA` format, e.g. `R 1 500,00`. Never format a Price by hand.
+A Price is stored, passed around and computed on as whole, non-negative cents (an integer), never as a decimal or float. Validate one with `priceSchema` and show one with `formatPrice`, both from `app/modules/price/`. That gives the format in [DESIGN.md §8](./DESIGN.md#8-tone-of-the-words): `R45`, `R45.50`, `R1 500` (no space after R, no decimals when whole, thousands grouped with a non-breaking space as `en-ZA` does). Never format a Price by hand.
 
 ## Files
 

@@ -22,12 +22,12 @@ export function visitorAndAccountSteps() {
       "Free-range eggs (30)",
       "Karoo lamb box",
     ]);
-    await expect(karoo).toContainText("R 150,00");
-    await expect(karoo).toContainText("R 525,00");
+    await expect(karoo).toContainText("R150");
+    await expect(karoo).toContainText("R525");
 
     const coffee = vendorCard(page, "Cape Town Coffee Roasters");
     await expect(coffee).toContainText("House espresso blend (500 g)");
-    await expect(coffee).toContainText("R 210,00");
+    await expect(coffee).toContainText("R210");
 
     await expect(vendorCard(page, "Durban Spice Co.")).toContainText("No products yet");
 
@@ -51,7 +51,7 @@ export function visitorAndAccountSteps() {
     await expect(page).toHaveURL(/[?&]q=BOEREWORS/);
     await expect(search).toHaveValue("BOEREWORS");
     await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Karoo Free-Range Farm"]);
-    await expect(vendorCard(page, "Karoo Free-Range Farm")).toContainText("R 189,00");
+    await expect(vendorCard(page, "Karoo Free-Range Farm")).toContainText("R189");
 
     await search.fill("honey");
     await search.press("Enter");

@@ -22,7 +22,7 @@ describe("findSubscribableProduct", () => {
       vendorId,
       vendorName: "Karoo Farm",
       priceCents: 6550,
-      price: "R 65,50",
+      price: "R65.50",
       deliverySchedules: ["weekly", "monthly"],
     });
   });

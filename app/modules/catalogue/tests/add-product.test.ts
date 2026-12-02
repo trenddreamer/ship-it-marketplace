@@ -23,7 +23,7 @@ describe("addProduct", () => {
       name: "Free-range eggs (30)",
       description: "A tray of 30 large eggs.",
       priceCents: 15000,
-      price: "R\u00a0150,00",
+      price: "R150",
       deliverySchedules: ["weekly", "monthly"],
     };
     expect(added).toEqual(expected);
@@ -72,8 +72,8 @@ describe("listVendorProducts", () => {
     const listed = await listVendorProducts(database, karoo);
 
     expect(listed.map((p) => [p.name, p.price, p.deliverySchedules])).toEqual([
-      ["Free-range eggs (30)", "R 150,00", ["monthly"]],
-      ["Lamb box", "R 525,00", ["weekly", "monthly"]],
+      ["Free-range eggs (30)", "R150", ["monthly"]],
+      ["Lamb box", "R525", ["weekly", "monthly"]],
     ]);
     expect((await listVendorProducts(database, coffee)).map((p) => p.name)).toEqual([
       "Espresso blend",
@@ -97,7 +97,7 @@ describe("what Customers see of an added Product", () => {
 
     const [shown] = await listApprovedVendors(database);
     expect(shown?.products.map((p) => [p.name, p.price])).toEqual([
-      ["Free-range eggs (30)", "R 150,00"],
+      ["Free-range eggs (30)", "R150"],
     ]);
   });
 

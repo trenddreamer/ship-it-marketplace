@@ -15,7 +15,7 @@ export interface DueDelivery {
   deliveryAddress: SavedDeliveryAddress;
   /** The Price it records, in whole cents. */
   priceCents: number;
-  /** The Price formatted for display, e.g. "R 150,00". */
+  /** The Price formatted for display, e.g. "R150". */
   price: string;
 }
 

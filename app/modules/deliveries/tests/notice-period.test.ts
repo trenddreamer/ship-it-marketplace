@@ -11,7 +11,7 @@ import {
   freshDatabase,
 } from "./database";
 
-/** Karoo Farm's eggs at R 150,00, which the Vendor can change. */
+/** Karoo Farm's eggs at R150, which the Vendor can change. */
 async function karooEggs() {
   const database = await freshDatabase();
   const karoo = await addVendor(database, "Karoo Farm");

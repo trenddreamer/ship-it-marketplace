@@ -31,7 +31,7 @@ export function deliveryAndPriceSteps() {
     await expect(due).toContainText(
       `To ${newCustomer.email}, 40 Main Street, Howick West, Hilton, 3290`,
     );
-    await expect(due).toContainText("R 65,50");
+    await expect(due).toContainText("R65.50");
   });
 
   test("the Vendor hands it over, and the Customer sees the Charge and the Notification", async ({
@@ -42,19 +42,19 @@ export function deliveryAndPriceSteps() {
     const vendorCharges = page.getByRole("region", { name: "Charges" }).getByRole("listitem");
     await expect(vendorCharges).toHaveCount(1);
     await expect(vendorCharges).toContainText(`Rooibos chai (100 g)${newCustomer.email}`);
-    await expect(vendorCharges).toContainText(`Charged ${johannesburgDay(0)}R 65,50`);
+    await expect(vendorCharges).toContainText(`Charged ${johannesburgDay(0)}R65.50`);
     await signOut(page);
 
     await signIn(page, newCustomer);
     await page.getByRole("link", { name: /^Inbox/ }).click();
     await expect(page.getByRole("listitem").first()).toContainText(
-      `Cederberg Rooibos handed over your Rooibos chai (100 g), due ${johannesburgTomorrow()}. You were charged R 65,50.`,
+      `Cederberg Rooibos handed over your Rooibos chai (100 g), due ${johannesburgTomorrow()}. You were charged R65.50.`,
     );
     await page.getByRole("link", { name: "Charges", exact: true }).click();
     const charges = page.getByRole("main").getByRole("listitem");
     await expect(charges).toHaveCount(1);
     await expect(charges).toContainText("Rooibos chai (100 g)From Cederberg Rooibos");
-    await expect(charges).toContainText(`Charged ${johannesburgDay(0)}R 65,50`);
+    await expect(charges).toContainText(`Charged ${johannesburgDay(0)}R65.50`);
   });
 
   test("the Vendor changes the chai's Price; its Customers are told when it takes effect", async ({
@@ -85,14 +85,14 @@ export function deliveryAndPriceSteps() {
     await change.click();
     await expect(page).toHaveURL(/\/vendor$/);
     const products = page.getByRole("region", { name: "Your Products" });
-    await expect(products.getByRole("listitem").filter({ hasText: chai })).toContainText("R 72,00");
+    await expect(products.getByRole("listitem").filter({ hasText: chai })).toContainText("R72");
     await signOut(page);
 
     // Customers who subscribe now see the new Price straight away.
     await page.goto("/");
-    await expect(vendorCard(page, "Cederberg Rooibos")).toContainText("R 72,00");
+    await expect(vendorCard(page, "Cederberg Rooibos")).toContainText("R72");
 
-    const told = `Cederberg Rooibos changed the Price of ${chai} from R 65,50 to R 72,00. The new Price takes effect on ${johannesburgDay(7)}.`;
+    const told = `Cederberg Rooibos changed the Price of ${chai} from R65.50 to R72. The new Price takes effect on ${johannesburgDay(7)}.`;
     for (const customer of [demo.customer, newCustomer]) {
       await signIn(page, customer);
       await page.getByRole("link", { name: /^Inbox/ }).click();
@@ -111,7 +111,7 @@ export function deliveryAndPriceSteps() {
     await expect(due).toHaveCount(1);
     await expect(due).toContainText(`Due ${johannesburgTomorrow()}`);
     await expect(due).toContainText(`To ${demo.customer.email}`);
-    await expect(due).toContainText("R 65,50");
+    await expect(due).toContainText("R65.50");
     await markHandedOver(page, chai, demo.customer.email);
     await signOut(page);
 
@@ -120,7 +120,7 @@ export function deliveryAndPriceSteps() {
     await expect(page.getByRole("main").getByRole("listitem").first()).toContainText(
       `${chai}From Cederberg Rooibos`,
     );
-    await expect(page.getByRole("main").getByRole("listitem").first()).toContainText("R 65,50");
+    await expect(page.getByRole("main").getByRole("listitem").first()).toContainText("R65.50");
     await signOut(page);
 
     // A week later, the Notice Period is over.
@@ -128,7 +128,7 @@ export function deliveryAndPriceSteps() {
     await signIn(page, rooibosVendor);
     await expect(due).toHaveCount(1);
     await expect(due).toContainText(`Due ${johannesburgDay(8)}`);
-    await expect(due).toContainText("R 72,00");
+    await expect(due).toContainText("R72");
   });
 
   test("the Vendor offers the chai on another Delivery Schedule", async ({ page }) => {

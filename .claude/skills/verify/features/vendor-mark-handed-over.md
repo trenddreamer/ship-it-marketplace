@@ -34,7 +34,7 @@ The button is named "Mark <Product name> for <Customer email> handed over"; its 
 
 ## Expected result
 
-"Deliveries due" reads "No Deliveries are due." (the espresso was the coffee Vendor's only one). Region "Charges" lists "House espresso blend (500 g)", "customer@ship-it.test", "Charged <today>" and "R 210,00". The Customer's `/charges` page shows the same Charge, and their Inbox has "Cape Town Coffee Roasters handed over your House espresso blend (500 g), due <tomorrow>. You were charged R 210,00."
+"Deliveries due" reads "No Deliveries are due." (the espresso was the coffee Vendor's only one). Region "Charges" lists "House espresso blend (500 g)", "customer@ship-it.test", "Charged <today>" and "R210". The Customer's `/charges` page shows the same Charge, and their Inbox has "Cape Town Coffee Roasters handed over your House espresso blend (500 g), due <tomorrow>. You were charged R210."
 
 Screenshots: `vendor-mark-handed-over-before.png`, `vendor-mark-handed-over.png`.
 

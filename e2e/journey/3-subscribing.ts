@@ -60,7 +60,7 @@ export function subscribingSteps() {
     const chai = page.getByRole("listitem").filter({ hasText: "Rooibos chai (100 g)" });
     await expect(chai).toContainText("Cederberg Rooibos");
     await expect(chai).toContainText("Monthly");
-    await expect(chai).toContainText("R 65,50");
+    await expect(chai).toContainText("R65.50");
     await expect(chai).toContainText(`Next Delivery due ${johannesburgTomorrow()}`);
     await expect(page.getByText("12 Main Street, Howick West, Howick, 3290")).toBeVisible();
 

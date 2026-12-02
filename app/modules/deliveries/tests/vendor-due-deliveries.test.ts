@@ -28,7 +28,7 @@ describe("a Vendor's due Deliveries", () => {
         customerEmail: "thandi@example.test",
         deliveryAddress: { ...homeAddress, city: "Howick" },
         priceCents: 9950,
-        price: "R\u00a099,50",
+        price: "R99.50",
       },
     ]);
   });

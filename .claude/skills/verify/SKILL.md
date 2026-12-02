@@ -129,7 +129,7 @@ What works with `agent-browser` 0.27, and what doesn't:
 
 - **Below the fold**: a `click` on an element outside the viewport can report "Done" and do nothing. Keep the 1280x1600 viewport, or `scrollintoview` first, and check the result.
 - `/sign-in` has a header link and a form button both named "Sign in": click the button, as above.
-- Prices read as `R 210,00` (a non-breaking space, a comma for cents). Match on the Product name or on `210,00`, never the whole string.
+- Prices read as DESIGN.md §8 says: `R210`, `R65.50`, no space after R and no decimals when whole. Thousands are grouped with a non-breaking space (`R1 500`), so match on the Product name or on a price under R1 000, never a whole string with a thousands group.
 - Wait for the expected result, not a fixed time: `$B wait --text "<expected text>"` fails after 30 s if it never appears.
 - See what's on the page: `$B snapshot -i -c` (interactive elements with refs; it leaves out plain text), `$B get text main`, `$B get url`.
 

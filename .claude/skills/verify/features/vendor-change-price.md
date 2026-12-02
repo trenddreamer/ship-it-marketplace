@@ -4,7 +4,7 @@ A Vendor changes a Product's Price; Customers already subscribed are told when i
 
 ## Starting state
 
-A fresh seed. Signed in as the Vendor `coffee@ship-it.test` / `vendor-password` (Cape Town Coffee Roasters), whose "House espresso blend (500 g)" costs R 210,00. The seeded Customer `customer@ship-it.test` subscribes to it every two weeks, subscribed today, so their Deliveries fall due tomorrow and 15 days from today. Nothing is due yet: no job has run.
+A fresh seed. Signed in as the Vendor `coffee@ship-it.test` / `vendor-password` (Cape Town Coffee Roasters), whose "House espresso blend (500 g)" costs R210. The seeded Customer `customer@ship-it.test` subscribes to it every two weeks, subscribed today, so their Deliveries fall due tomorrow and 15 days from today. Nothing is due yet: no job has run.
 
 ## Route
 
@@ -24,7 +24,7 @@ $B find role button click --name "Change Price" --exact
 $B wait --text "That is already the Price. Enter a different one."
 $B find label "New Price per Delivery (R)" fill "230"
 $B find role button click --name "Change Price" --exact
-$B wait --text "230,00"; $B get url                                            # .../vendor
+$B wait --text "R230"; $B get url                                            # .../vendor
 $B screenshot --full /tmp/evidence/vendor-change-price.png
 ```
 
@@ -53,10 +53,10 @@ $B screenshot --full /tmp/evidence/vendor-change-price-deliveries.png
 
 ## Expected result
 
-- The Price page reads "The Price is R 210,00 per Delivery now. ... Customers already subscribed are told, and keep the current Price for Deliveries due in the next 7 days." Entering the current Price shows the alert "That is already the Price. Enter a different one." and the form stays.
-- After "230": URL back at `/vendor`, and "House espresso blend (500 g)" under "Your Products" reads "R 230,00". Signed out, the home page's "Cape Town Coffee Roasters" card shows "R 230,00" at once: new Subscriptions pay it straight away.
-- The Customer's Inbox, first item: "Cape Town Coffee Roasters changed the Price of House espresso blend (500 g) from R 210,00 to R 230,00. The new Price takes effect on <today + 7 days, e.g. 5 December 2026>."
-- "Deliveries due" lists two espresso Deliveries to `customer@ship-it.test`: "Due <tomorrow>" at "R 210,00" (inside the Notice Period: the old Price), and "Due <today + 15 days>" at "R 230,00" (after it). Marking the first handed over charges R 210,00 (see `vendor-mark-handed-over.md`).
+- The Price page reads "The Price is R210 per Delivery now. ... Customers already subscribed are told, and keep the current Price for Deliveries due in the next 7 days." Entering the current Price shows the alert "That is already the Price. Enter a different one." and the form stays.
+- After "230": URL back at `/vendor`, and "House espresso blend (500 g)" under "Your Products" reads "R230". Signed out, the home page's "Cape Town Coffee Roasters" card shows "R230" at once: new Subscriptions pay it straight away.
+- The Customer's Inbox, first item: "Cape Town Coffee Roasters changed the Price of House espresso blend (500 g) from R210 to R230. The new Price takes effect on <today + 7 days, e.g. 5 December 2026>."
+- "Deliveries due" lists two espresso Deliveries to `customer@ship-it.test`: "Due <tomorrow>" at "R210" (inside the Notice Period: the old Price), and "Due <today + 15 days>" at "R230" (after it). Marking the first handed over charges R210 (see `vendor-mark-handed-over.md`).
 
 Screenshots: `vendor-change-price.png`, `vendor-change-price-inbox.png`, `vendor-change-price-deliveries.png`.
 
@@ -68,7 +68,7 @@ Screenshots: `vendor-change-price.png`, `vendor-change-price-inbox.png`, `vendor
 - The Price was already changed on this database: the Price page shows the new Price as current, and the Inbox has more than one "changed the Price" message. Launch again with a new `$RUN`.
 - The job wasn't run, or answers 401: "Deliveries due" reads "No Deliveries are due." Use `Bearer ship-it-local-cron-secret`, unless `CRON_SECRET` was set when the server started.
 - The job ignores `?today=` (nothing falls due): the server wasn't started with `ACCEPT_JOB_TODAY=true`.
-- The tomorrow Delivery shows "R 230,00": the Notice Period isn't applied (`app/modules/deliveries/lib/recorded-price.ts`), a real bug.
+- The tomorrow Delivery shows "R230": the Notice Period isn't applied (`app/modules/deliveries/lib/recorded-price.ts`), a real bug.
 - No seed data: signing in fails with "Wrong email or password." Run Doctor.
 - Server down: `open` and `curl` fail with "connection refused".
 - `wait --text` never sees the expected text and fails after 30 s: read `$B get text main` and `$RUN/server.log`.
