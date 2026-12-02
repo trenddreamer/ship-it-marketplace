@@ -4,7 +4,7 @@ A Customer finds a Product, picks a Delivery Schedule and subscribes; the first 
 
 ## Starting state
 
-A fresh seed. Signed in as the Customer `customer@ship-it.test` / `customer-password`, who has a Delivery Address (27 Kloof Street) and Subscriptions to eggs, the lamb box and espresso, but not to "Beef boerewors" (Karoo Free-Range Farm, R 189,00, Weekly / Every two weeks / Monthly).
+A fresh seed. Signed in as the Customer `customer@ship-it.test` / `customer-password`, who has a Delivery Address (27 Kloof Street) and Subscriptions to eggs, the lamb box and espresso, but not to "Beef boerewors" (Karoo Free-Range Farm, R189, Weekly / Every two weeks / Monthly).
 
 ## Route
 
@@ -29,7 +29,7 @@ Each Product's link is named "Subscribe to <Product name>". The radios are the P
 
 ## Expected result
 
-URL ends `/subscriptions`. Heading "Your Subscriptions", "Delivered to 27 Kloof Street, Gardens, Cape Town, 8001", and a "Beef boerewors" item reading "From Karoo Free-Range Farm, delivered Monthly", "Next Delivery due <tomorrow, e.g. 29 November 2026>" and "189,00". The Vendor `karoo@ship-it.test` gets "customer@ship-it.test subscribed to Beef boerewors, delivered monthly." in their Inbox.
+URL ends `/subscriptions`. Heading "Your Subscriptions", "Delivered to 27 Kloof Street, Gardens, Cape Town, 8001", and a "Beef boerewors" item reading "From Karoo Free-Range Farm, delivered Monthly", "Next Delivery due <tomorrow, e.g. 29 November 2026>" and "R189". The Vendor `karoo@ship-it.test` gets "customer@ship-it.test subscribed to Beef boerewors, delivered monthly." in their Inbox.
 
 Screenshot: `customer-subscribe.png`.
 

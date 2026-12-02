@@ -11,7 +11,7 @@ export interface CustomerCharge {
   vendorName: string;
   /** What was charged, in whole cents. */
   amountCents: number;
-  /** The amount formatted for display, e.g. "R 150,00". */
+  /** The amount formatted for display, e.g. "R150". */
   amount: string;
   /** The day the Delivery was marked handed over. */
   chargedOn: CalendarDate;
@@ -48,7 +48,7 @@ export interface VendorCharge {
   customerEmail: string;
   /** What was charged, in whole cents. */
   amountCents: number;
-  /** The amount formatted for display, e.g. "R 150,00". */
+  /** The amount formatted for display, e.g. "R150". */
   amount: string;
   /** The day the Delivery was marked handed over. */
   chargedOn: CalendarDate;

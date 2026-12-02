@@ -13,7 +13,7 @@ export function vendorAndProductSteps() {
       schedules: ["Every two weeks"],
     });
     await expect(page.getByRole("listitem").filter({ hasText: "Green rooibos" })).toContainText(
-      "R 89,00",
+      "R89",
     );
 
     await page.goto("/");
@@ -92,7 +92,7 @@ export function vendorAndProductSteps() {
     await addProduct(page, { ...chai, price: "65,50" });
     await expect(page).toHaveURL(/\/vendor$/);
     const listed = page.getByRole("listitem").filter({ hasText: chai.name });
-    await expect(listed).toContainText("R 65,50");
+    await expect(listed).toContainText("R65.50");
     await expect(listed).toContainText("Weekly, Monthly");
 
     await page.goto("/");
@@ -101,6 +101,6 @@ export function vendorAndProductSteps() {
       "Green rooibos (250 g)",
       chai.name,
     ]);
-    await expect(rooibos).toContainText("R 65,50");
+    await expect(rooibos).toContainText("R65.50");
   });
 }

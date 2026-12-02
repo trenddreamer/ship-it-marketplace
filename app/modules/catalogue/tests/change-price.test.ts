@@ -32,10 +32,10 @@ describe("changePrice", () => {
 
     expect(result).toEqual({ ok: true, takesEffectOn: "2026-11-17" });
     expect(await listVendorProducts(database, karoo)).toMatchObject([
-      { priceCents: 16500, price: "R 165,00" },
+      { priceCents: 16500, price: "R165" },
     ]);
     const [shown] = await listApprovedVendors(database);
-    expect(shown?.products.map((p) => p.price)).toEqual(["R 165,00"]);
+    expect(shown?.products.map((p) => p.price)).toEqual(["R165"]);
   });
 
   it("refuses another Vendor's Product, or one that doesn't exist, changing nothing", async () => {
@@ -72,7 +72,7 @@ describe("changePrice", () => {
     await changePrice(database, karoo, { productId, priceCents: 16500 }, "2026-11-10");
 
     const message =
-      "Karoo Farm changed the Price of Free-range eggs (30) from R 150,00 to R 165,00. " +
+      "Karoo Farm changed the Price of Free-range eggs (30) from R150 to R165. " +
       "The new Price takes effect on 17 November 2026.";
     for (const customer of [thandi, sipho]) {
       const [notification] = await openInbox(database, customer);

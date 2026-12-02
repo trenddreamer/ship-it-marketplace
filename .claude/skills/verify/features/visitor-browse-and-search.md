@@ -33,8 +33,8 @@ $B screenshot --full /tmp/evidence/visitor-browse-and-search-none.png
 
 ## Expected result
 
-- `/`: heading level 1 "Marketplace"; level 2 Vendor headings, in order, "Cape Town Coffee Roasters", "Durban Spice Co.", "Karoo Free-Range Farm". Coffee lists "House espresso blend (500 g)" at `210,00` and "Single-origin filter (250 g)" at `145,00`; Durban Spice Co. reads "No products yet"; Karoo lists "Beef boerewors" (`189,00`), "Free-range eggs (30)" (`150,00`) and "Karoo lamb box" (`525,00`). Each Product has a link "Subscribe to <Product name>". Nothing from the pending or rejected Vendors: no "Joburg Craft Bakery", "Sourdough loaf", "Garden Route Honey" or "Fynbos honey (500 g)".
-- Searching `BOEREWORS`: the URL ends `/?q=BOEREWORS`, the box keeps `BOEREWORS`, and only "Karoo Free-Range Farm" shows, with all its Products ("Beef boerewors" at `189,00`). The search ignores case.
+- `/`: heading level 1 "Marketplace"; level 2 Vendor headings, in order, "Cape Town Coffee Roasters", "Durban Spice Co.", "Karoo Free-Range Farm". Coffee lists "House espresso blend (500 g)" at `R210` and "Single-origin filter (250 g)" at `R145`; Durban Spice Co. reads "No products yet"; Karoo lists "Beef boerewors" (`R189`), "Free-range eggs (30)" (`R150`) and "Karoo lamb box" (`R525`). Each Product has a link "Subscribe to <Product name>". Nothing from the pending or rejected Vendors: no "Joburg Craft Bakery", "Sourdough loaf", "Garden Route Honey" or "Fynbos honey (500 g)".
+- Searching `BOEREWORS`: the URL ends `/?q=BOEREWORS`, the box keeps `BOEREWORS`, and only "Karoo Free-Range Farm" shows, with all its Products ("Beef boerewors" at `R189`). The search ignores case.
 - Searching `honey`: "No Vendors match your search." (Garden Route Honey is rejected, so it is never found).
 
 Screenshots: `visitor-browse-and-search.png`, `visitor-browse-and-search-results.png`, `visitor-browse-and-search-none.png`.

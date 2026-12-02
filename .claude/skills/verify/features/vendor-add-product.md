@@ -31,7 +31,7 @@ Checkboxes: "Weekly", "Every two weeks", "Monthly". The Price accepts `95,50` or
 
 ## Expected result
 
-URL back at `/vendor`. Under "Your Products", "Cold brew concentrate (1 l)" with "R 95,50", "Delivered: Weekly, Monthly" and "No active Subscriptions". Signed out, the home page's "Cape Town Coffee Roasters" card lists it too.
+URL back at `/vendor`. Under "Your Products", "Cold brew concentrate (1 l)" with "R95.50", "Delivered: Weekly, Monthly" and "No active Subscriptions". Signed out, the home page's "Cape Town Coffee Roasters" card lists it too.
 
 Screenshot: `vendor-add-product.png`.
 

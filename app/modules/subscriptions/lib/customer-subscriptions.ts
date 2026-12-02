@@ -23,7 +23,7 @@ export interface CustomerSubscription {
    * (the old Price inside a Notice Period); the current Price once cancelled.
    */
   priceCents: number;
-  /** The Price formatted for display, e.g. "R 150,00". */
+  /** The Price formatted for display, e.g. "R150". */
   price: string;
   /** The day the next Delivery is due; null once cancelled. */
   nextDueOn: CalendarDate | null;

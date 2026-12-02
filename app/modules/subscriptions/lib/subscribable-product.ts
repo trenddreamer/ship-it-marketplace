@@ -18,7 +18,7 @@ export interface SubscribableProduct {
   vendorName: string;
   /** Price per Delivery, in whole cents. */
   priceCents: number;
-  /** Price per Delivery formatted for display, e.g. "R 150,00". */
+  /** Price per Delivery formatted for display, e.g. "R150". */
   price: string;
   /** The Delivery Schedules it offers, in the fixed order: weekly, every two weeks, monthly. */
   deliverySchedules: DeliverySchedule[];

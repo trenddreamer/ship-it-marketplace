@@ -37,7 +37,7 @@ The header links of a Customer are "Subscriptions", "Charges" and the Inbox, who
 
 ## Expected result
 
-URL ends `/charges`. Heading "Your Charges", "You're charged for each Delivery when its Vendor hands it over, newest first.", and one item: "House espresso blend (500 g)", "From Cape Town Coffee Roasters", "Charged <today, e.g. 28 November 2026>" and "210,00". The Inbox's first Notification reads "Cape Town Coffee Roasters handed over your House espresso blend (500 g), due <tomorrow>. You were charged R 210,00."
+URL ends `/charges`. Heading "Your Charges", "You're charged for each Delivery when its Vendor hands it over, newest first.", and one item: "House espresso blend (500 g)", "From Cape Town Coffee Roasters", "Charged <today, e.g. 28 November 2026>" and "R210". The Inbox's first Notification reads "Cape Town Coffee Roasters handed over your House espresso blend (500 g), due <tomorrow>. You were charged R210."
 
 Screenshots: `customer-charges-before.png` ("No Charges yet."), `customer-charges.png`.
 

@@ -48,7 +48,7 @@ $B open "$URL/?q=espresso"; $B wait --text "No Vendors match your search."
 ## Expected result
 
 - The confirm page: heading "Stop selling House espresso blend (500 g)?", and the alert "This will cancel 1 active Subscription, and tell each Customer why. Deliveries already due still stand. You can't undo it: to sell it again, add it again." A "Stop selling" button, and a "Keep it" link back to `/vendor` that changes nothing.
-- After "Stop selling": URL `/vendor`. "Your Products" lists only "Single-origin filter (250 g)". "Deliveries due" still lists "House espresso blend (500 g)", "Due <tomorrow>", "To customer@ship-it.test, ...", "R 210,00" with "Mark handed over": it can still be handed over and charged.
+- After "Stop selling": URL `/vendor`. "Your Products" lists only "Single-origin filter (250 g)". "Deliveries due" still lists "House espresso blend (500 g)", "Due <tomorrow>", "To customer@ship-it.test, ...", "R210" with "Mark handed over": it can still be handed over and charged.
 - The Customer's Inbox, first item: "Cape Town Coffee Roasters cancelled your Subscription to House espresso blend (500 g): it stopped selling it."
 - The Customer's `/subscriptions`: the espresso comes last, "From Cape Town Coffee Roasters, delivered Every two weeks", "Cancelled on <today>", with no "Cancel Subscription" or "Switch schedule". No more Deliveries fall due under it.
 - The home page no longer shows it: `/?q=espresso` reads "No Vendors match your search.", and its `/products/<id>/subscribe` page answers 404.

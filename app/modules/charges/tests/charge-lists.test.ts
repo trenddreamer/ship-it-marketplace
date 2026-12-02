@@ -39,7 +39,7 @@ describe("a Customer's Charges", () => {
         productName: "Free-range eggs",
         vendorName: "Karoo Farm",
         amountCents: 9950,
-        amount: "R 99,50",
+        amount: "R99.50",
         chargedOn: "2026-11-09",
       },
       {
@@ -47,7 +47,7 @@ describe("a Customer's Charges", () => {
         productName: "House espresso",
         vendorName: "Cape Town Coffee Roasters",
         amountCents: 18500,
-        amount: "R 185,00",
+        amount: "R185",
         chargedOn: "2026-11-04",
       },
       {
@@ -55,7 +55,7 @@ describe("a Customer's Charges", () => {
         productName: "Free-range eggs",
         vendorName: "Karoo Farm",
         amountCents: 9950,
-        amount: "R 99,50",
+        amount: "R99.50",
         chargedOn: "2026-11-03",
       },
     ]);
@@ -95,7 +95,7 @@ describe("a Vendor's Charges", () => {
         productName: "Free-range eggs",
         customerEmail: "thandi@example.test",
         amountCents: 9950,
-        amount: "R 99,50",
+        amount: "R99.50",
         chargedOn: "2026-11-09",
       },
       {
@@ -103,7 +103,7 @@ describe("a Vendor's Charges", () => {
         productName: "Karoo lamb box",
         customerEmail: "sipho@example.test",
         amountCents: 45000,
-        amount: "R 450,00",
+        amount: "R450",
         chargedOn: "2026-11-03",
       },
       {
@@ -111,7 +111,7 @@ describe("a Vendor's Charges", () => {
         productName: "Free-range eggs",
         customerEmail: "thandi@example.test",
         amountCents: 9950,
-        amount: "R 99,50",
+        amount: "R99.50",
         chargedOn: "2026-11-03",
       },
     ]);
