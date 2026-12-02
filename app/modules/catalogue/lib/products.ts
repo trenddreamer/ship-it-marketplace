@@ -1,4 +1,3 @@
-import { writeTransaction } from "~/modules/write-transaction";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import {
   deliverySchedules,
@@ -9,6 +8,7 @@ import {
 } from "~/db/schema";
 import type { CalendarDate } from "~/modules/calendar";
 import { formatPrice } from "~/modules/price";
+import { writeTransaction } from "~/modules/write-transaction";
 import type { MarketplaceDatabase } from "~/db/database";
 
 /** A Product to add: it offers at least one Delivery Schedule. */

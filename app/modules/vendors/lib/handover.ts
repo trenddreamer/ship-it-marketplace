@@ -1,8 +1,8 @@
-import { writeTransaction } from "~/modules/write-transaction";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { collectionPoints, vendors, type CollectionDay } from "~/db/schema";
 import type { MarketplaceDatabase } from "~/db/database";
 import type { DatabaseOrTransaction } from "~/modules/notifications";
+import { writeTransaction } from "~/modules/write-transaction";
 import type { HandoverChange } from "./handover-schema";
 
 /** A Collection Point a Vendor offers. */
