@@ -26,8 +26,9 @@ export interface OffDesignClass {
 /**
  * The off-design classes in a source file: whole class tokens in its
  * double-quoted and template strings, including strings inside a template's
- * `${…}`, with or without variants (`md:italic`) and `!`. A token that only contains one, such as `not-italic`, passes, and
- * so do words outside strings, such as this comment's.
+ * `${…}`, with or without variants (`md:italic`) and `!`. A token that only
+ * contains one, such as `not-italic`, passes, and so do words outside
+ * strings, such as this comment's.
  */
 export function offDesignClasses(source: string): OffDesignClass[] {
   const found: OffDesignClass[] = [];
