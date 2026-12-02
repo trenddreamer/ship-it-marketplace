@@ -2,7 +2,7 @@
 import * as schema from "~/db/schema";
 import type { MarketplaceDatabase } from "~/db/database";
 
-export { freshDatabase } from "~/db/fresh-database";
+export { freshDatabase, freshFileDatabase } from "~/db/fresh-database";
 
 export async function addVendor(
   database: MarketplaceDatabase,

@@ -1,3 +1,4 @@
+import { writeTransaction } from "~/modules/write-transaction";
 import { and, eq, isNull } from "drizzle-orm";
 import { deliveries, products, subscriptions, vendors } from "~/db/schema";
 import { formatCalendarDate, type CalendarDate } from "~/modules/calendar";
@@ -26,7 +27,7 @@ export async function markHandedOver(
   deliveryId: number,
   today: CalendarDate,
 ): Promise<MarkHandedOverResult> {
-  return database.transaction(async (tx): Promise<MarkHandedOverResult> => {
+  return writeTransaction(database, async (tx): Promise<MarkHandedOverResult> => {
     const [delivery] = await tx
       .select({
         customerId: subscriptions.accountId,

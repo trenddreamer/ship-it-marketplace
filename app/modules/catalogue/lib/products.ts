@@ -1,3 +1,4 @@
+import { writeTransaction } from "~/modules/write-transaction";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import {
   deliverySchedules,
@@ -45,7 +46,7 @@ export async function addProduct(
   today: CalendarDate,
 ): Promise<CatalogueProduct> {
   const offered = inScheduleOrder(product.deliverySchedules);
-  const id = await database.transaction(async (tx) => {
+  const id = await writeTransaction(database, async (tx) => {
     const row = await tx
       .insert(products)
       .values({

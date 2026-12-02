@@ -1,3 +1,4 @@
+import { writeTransaction } from "~/modules/write-transaction";
 import type { CalendarDate } from "~/modules/calendar";
 import type { MarketplaceDatabase } from "~/db/database";
 import { endSubscriptions } from "./end-subscriptions";
@@ -20,7 +21,7 @@ export async function cancelSubscription(
   subscriptionId: number,
   today: CalendarDate,
 ): Promise<CancelResult> {
-  const ended = await database.transaction(async (tx) => {
+  const ended = await writeTransaction(database, async (tx) => {
     const cancelled = await endSubscriptions(tx, { customerId, subscriptionId }, today);
     for (const subscription of cancelled) {
       await notifyVendor(tx, subscription.vendorId, {

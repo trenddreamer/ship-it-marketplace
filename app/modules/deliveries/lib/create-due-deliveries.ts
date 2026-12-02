@@ -1,3 +1,4 @@
+import { writeTransaction } from "~/modules/write-transaction";
 import { and, isNull, lte, or } from "drizzle-orm";
 import { subscriptions } from "~/db/schema";
 import type { CalendarDate } from "~/modules/calendar";
@@ -31,6 +32,6 @@ export async function createDueDeliveries(
     )
     .all();
   for (const { id } of due) {
-    await database.transaction((tx) => catchUpSubscription(tx, id, today));
+    await writeTransaction(database, (tx) => catchUpSubscription(tx, id, today));
   }
 }

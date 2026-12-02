@@ -1,3 +1,4 @@
+import { writeTransaction } from "~/modules/write-transaction";
 import { and, eq, isNull } from "drizzle-orm";
 import { priceChanges, products, vendors } from "~/db/schema";
 import { addDays, formatCalendarDate, type CalendarDate } from "~/modules/calendar";
@@ -36,7 +37,7 @@ export async function changePrice(
   change: PriceChange,
   today: CalendarDate,
 ): Promise<ChangePriceResult> {
-  return database.transaction(async (tx): Promise<ChangePriceResult> => {
+  return writeTransaction(database, async (tx): Promise<ChangePriceResult> => {
     const [product] = await tx
       .select({ name: products.name, priceCents: products.priceCents, vendorName: vendors.name })
       .from(products)

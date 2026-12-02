@@ -1,3 +1,4 @@
+import { writeTransaction } from "~/modules/write-transaction";
 import { and, eq, isNull } from "drizzle-orm";
 import { productDeliverySchedules, products, type DeliverySchedule } from "~/db/schema";
 import type { CalendarDate } from "~/modules/calendar";
@@ -59,7 +60,7 @@ export async function stopSelling(
   stop: VendorStop,
   today: CalendarDate,
 ): Promise<StopResult> {
-  return database.transaction(async (tx): Promise<StopResult> => {
+  return writeTransaction(database, async (tx): Promise<StopResult> => {
     const resolved = await resolveStop(tx, vendorId, stop);
     if (!resolved.ok) return resolved;
     const { productId, deliverySchedule } = resolved.stop;

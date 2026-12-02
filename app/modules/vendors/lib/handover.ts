@@ -1,3 +1,4 @@
+import { writeTransaction } from "~/modules/write-transaction";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { collectionPoints, vendors, type CollectionDay } from "~/db/schema";
 import type { MarketplaceDatabase } from "~/db/database";
@@ -69,7 +70,7 @@ export async function changeHandover(
   change: HandoverChange,
   today: string,
 ): Promise<ChangeHandoverResult> {
-  return database.transaction(async (tx): Promise<ChangeHandoverResult> => {
+  return writeTransaction(database, async (tx): Promise<ChangeHandoverResult> => {
     if (change.intent === "add-collection-point") {
       await tx
         .insert(collectionPoints)
