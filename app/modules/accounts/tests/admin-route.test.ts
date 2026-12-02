@@ -38,12 +38,12 @@ describe("the Admin page's action", () => {
   ])("refuses %s with a 403, and no Vendor's approval changes", async (_, email) => {
     await seededDatabase();
     const before = await approvals();
+    expect(before.some((vendor) => vendor.approvalStatus === "pending")).toBe(true);
 
     const refused = await thrownBy(approveThePendingVendor(email));
 
     expect(refused.status).toBe(403);
     expect(await approvals()).toEqual(before);
-    expect(before.some((vendor) => vendor.approvalStatus === "pending")).toBe(true);
   });
 
   it("sends a signed-out visitor to sign in, and no Vendor's approval changes", async () => {
