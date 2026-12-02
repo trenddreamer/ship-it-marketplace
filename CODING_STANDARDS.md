@@ -13,7 +13,8 @@ The first line of defense is [dependency-cruiser](https://github.com/sverweij/de
 - code outside a module imports anything in that module's subfolders (`entrypoint-boundary-from-app`, `entrypoint-boundary-across-packages`);
 - a test in `<module>/tests/` imports any module's subfolder internals, including its own (`tests-through-entrypoints`);
 - anything other than a test imports from a `tests/` folder (`tests-folder-is-private`);
-- a test file (`*.test.ts` and friends) sits anywhere other than `<module>/tests/` (`tests-live-in-tests-folder`);
+- a test file (`*.test.ts` and friends) sits anywhere other than `<module>/tests/` or the journey in `e2e/` (`tests-live-in-tests-folder`);
+- a file in `e2e/` imports from `app/`, other than the demo Accounts (`app/modules/demo/accounts.ts`), which are plain data: the journey drives the app through a browser (`e2e-drives-the-browser`);
 - a file under `app/components/` imports a value from a module's entry point other than `client.ts` (`components-import-client-entry-points`);
 - there is a dependency cycle (`no-circular`).
 
@@ -30,7 +31,7 @@ New behaviour goes in a module under `app/modules/`, behind an entry point a tes
 A diff must not loosen the checker. That means it must not:
 
 - add `pathNot` exceptions, drop rules, or lower a rule's `severity` in `.dependency-cruiser.cjs`;
-- narrow what `lint:boundaries` cruises (it runs `depcruise app`), or remove it from `check`;
+- narrow what `lint:boundaries` cruises (it runs `depcruise app e2e`), or remove it from `check`;
 - put app code outside `app/`, where it isn't cruised.
 
 Tightening the check is fine, e.g. adding a layering rule. Any other change to `.dependency-cruiser.cjs` or those scripts needs a reason in the ticket, and a human should sign it off.
@@ -58,7 +59,7 @@ The linter checks `import ... from` statements. These reach internals without it
 
 ### Tests live in `tests/` and go through the entry points
 
-- Test files live in `<module>/tests/`, nowhere else. The linter enforces this only for files named `*.test.*`. A test named any other way (e.g. `*.spec.ts`) slips past it, so name every test `*.test.ts` or `*.test.tsx`.
+- Test files live in `<module>/tests/`, nowhere else. Two places are outside `app/` and not modules: the journey in `e2e/`, and the tests of the repo's own checks in `scripts/tests/`, which test a script by running it. The linter enforces this only for files named `*.test.*`. A test named any other way (e.g. `*.spec.ts`) slips past it, so name every test `*.test.ts` or `*.test.tsx`.
 - Don't `vi.mock` (or otherwise stub) another file by a path into a module's subfolder, including the module under test. `vi.mock("../lib/impl")` couples the test to internals and the linter can't see it. Mock only at the module's seams: the things it receives or the modules it imports through their entry points.
 - Don't add an export to an entry point just so a test can reach it. If a test needs it, either it is part of the interface or the test should go through the interface that uses it.
 
@@ -98,4 +99,4 @@ The pre-commit hook (`scripts/check-file-tokens.sh`) rejects any staged file ove
 
 ### The pre-commit hook stays under 3 seconds
 
-`scripts/pre-commit.sh` runs only fast checks on staged files: file sizes, Prettier and Oxlint. Typecheck, tests, the boundary lint, or anything else that grows with the codebase runs in `npm run check` and CI, never in the hook.
+`scripts/pre-commit.sh` runs only fast checks on staged files: file sizes, Prettier, Oxlint and the off-design classes (`scripts/check-design-classes.ts`). Typecheck, tests, the boundary lint, or anything else that grows with the codebase runs in `npm run check` and CI, never in the hook.

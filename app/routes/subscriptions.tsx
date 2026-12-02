@@ -16,6 +16,7 @@ import {
 import { today } from "~/today.server";
 import type { Route } from "./+types/subscriptions";
 import { Price } from "~/components/price";
+import { SelectField } from "~/components/select-field";
 
 export function meta(_: Route.MetaArgs) {
   return [{ title: "Your Subscriptions · Marketplace" }];
@@ -106,19 +107,13 @@ export default function Subscriptions({ loaderData, actionData }: Route.Componen
                     <Form method="post" className="flex items-end gap-2">
                       <input type="hidden" name="intent" value="switch" />
                       <input type="hidden" name="subscriptionId" value={subscription.id} />
-                      <label>
-                        Switch to{" "}
-                        <select
-                          name="deliverySchedule"
-                          className="rounded border border-line-strong px-2 py-1"
-                        >
-                          {subscription.switchTo.map((option) => (
-                            <option key={option.value} value={option.value}>
-                              {option.label}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                      <SelectField
+                        label="Switch to"
+                        name="deliverySchedule"
+                        id={`deliverySchedule-${subscription.id}`}
+                        options={subscription.switchTo}
+                        inline
+                      />
                       <button type="submit" className="rounded border border-line-strong px-3 py-1">
                         Switch schedule
                       </button>

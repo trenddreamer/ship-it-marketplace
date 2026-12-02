@@ -79,7 +79,9 @@ module.exports = {
       comment:
         "Test files live only in <package>/tests/. Anywhere else, a test counts as the package's own code and could import internals unchecked.",
       severity: "error",
-      from: { path: "\\.test\\.[cm]?[jt]sx?$", pathNot: `^${R}/[^/]+/tests/` },
+      // e2e/ is the journey, which drives the app through a browser and has
+      // its own rule below.
+      from: { path: "\\.test\\.[cm]?[jt]sx?$", pathNot: [`^${R}/[^/]+/tests/`, "^e2e/"] },
       to: {},
     },
     {
@@ -93,6 +95,14 @@ module.exports = {
         pathNot: `^${R}/[^/]+/client\\.ts$`,
         dependencyTypesNot: ["type-only"],
       },
+    },
+    {
+      name: "e2e-drives-the-browser",
+      comment:
+        "The journey (e2e/) drives the app through a browser, as a person would, so it never imports the app's code. The one exception is the demo Accounts, plain data it signs in with.",
+      severity: "error",
+      from: { path: "^e2e/" },
+      to: { path: "^app/", pathNot: "^app/modules/demo/accounts\\.ts$" },
     },
 
     // --- Layering (optional, off by default) ----------------------------------

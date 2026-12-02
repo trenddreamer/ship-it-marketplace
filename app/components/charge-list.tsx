@@ -13,7 +13,7 @@ interface ShownCharge {
 
 /** Charges, newest first as given, one listitem each. */
 export function ChargeList({ charges, empty }: { charges: ShownCharge[]; empty: string }) {
-  if (charges.length === 0) return <p className="mt-4 italic text-muted">{empty}</p>;
+  if (charges.length === 0) return <p className="mt-4 text-muted">{empty}</p>;
   return (
     <ul className="mt-4 divide-y divide-line">
       {charges.map((charge) => (

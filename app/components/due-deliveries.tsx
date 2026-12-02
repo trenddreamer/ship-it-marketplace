@@ -35,7 +35,7 @@ export function DueDeliveries({
         <FormError message={formError} />
       </div>
       {deliveries.length === 0 ? (
-        <p className="mt-4 italic text-muted">No Deliveries are due.</p>
+        <p className="mt-4 text-muted">No Deliveries are due.</p>
       ) : (
         <ul className="mt-4 divide-y divide-line">
           {deliveries.map((delivery) => {
