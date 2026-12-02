@@ -3,6 +3,7 @@ import type { MarketplaceDatabase } from "~/db/database";
 import { ensureFirstAdmin, signIn, signUpCustomer, signUpVendor, type Account } from "../index";
 import { createAccountSessions, landingPath } from "../server";
 import { freshDatabase } from "~/db/fresh-database";
+import { thrownBy } from "~/test-support/thrown-by";
 
 const secret = "a test secret";
 const url = "http://marketplace.test/somewhere";
@@ -11,16 +12,6 @@ const url = "http://marketplace.test/somewhere";
 function requestWithCookieFrom(response: Response): Request {
   const setCookie = response.headers.get("Set-Cookie") ?? "";
   return new Request(url, { headers: { Cookie: setCookie.split(";")[0]! } });
-}
-
-async function thrownBy(promise: Promise<unknown>): Promise<Response> {
-  try {
-    await promise;
-  } catch (thrown) {
-    if (thrown instanceof Response) return thrown;
-    throw thrown;
-  }
-  throw new Error("expected a Response to be thrown");
 }
 
 async function oneOfEachKind(database: MarketplaceDatabase) {

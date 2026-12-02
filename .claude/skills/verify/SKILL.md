@@ -7,7 +7,7 @@ description: Run the Marketplace on a fresh, seeded database, use a feature in a
 
 Five steps: **Launch** and **Doctor** once; then, for each feature you verify, **Drive** and **Evidence** by its file in [features/](./features/), which holds the steps and the screenshots to take; **Cleanup** last.
 
-Every command and selector here comes from the repo: `package.json`, `e2e/run.ts`, `playwright.config.ts`, `app/db/seed.ts`, `e2e/helpers.ts` and the journey (`e2e/journey.test.ts`, steps in `e2e/journey/`). When they disagree with this skill, they win: fix the skill.
+Every command and selector here comes from the repo: `package.json`, `e2e/run.ts`, `playwright.config.ts`, `app/db/demo-seed.ts`, `e2e/helpers.ts` and the journey (`e2e/journey.test.ts`, steps in `e2e/journey/`). When they disagree with this skill, they win: fix the skill.
 
 Each Bash call starts a fresh shell, so Launch writes everything later steps need to `$RUN/env`. Start every later command with `source <the RUN path Launch printed>/env`.
 
@@ -101,7 +101,7 @@ source $RUN/env; sign_in admin admin@ship-it.test admin-password    # http://127
 
 [sign-in.md](./features/sign-in.md) spells out the same steps, as the feature it verifies.
 
-The seeded Accounts (`app/db/seed.ts`, `e2e/helpers.ts`):
+The seeded Accounts (`app/db/demo-seed.ts`, `e2e/helpers.ts`):
 
 | Account  | Email                   | Password            | Lands on  | State in the seed                                              |
 | -------- | ----------------------- | ------------------- | --------- | -------------------------------------------------------------- |

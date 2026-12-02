@@ -1,5 +1,5 @@
 // Entry point: the seed's demo Accounts and their published passwords. The
-// seed (app/db/seed.ts) creates them, the sign-in page lists some of them in
+// seed (app/db/demo-seed.ts) creates them, the sign-in page lists some of them in
 // demo mode, and the journey (e2e/helpers.ts) signs in with them. Plain data
 // with no imports, so the journey and the browser can load it too.
 

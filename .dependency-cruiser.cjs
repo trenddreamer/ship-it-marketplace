@@ -85,6 +85,14 @@ module.exports = {
       to: {},
     },
     {
+      name: "test-support-is-for-tests",
+      comment:
+        "app/test-support/ holds what tests share across modules: the route-test helper, and the stand-in for the app's database that it runs on. It lives in app/ so it is linted and typechecked with the app, but only test files (and its own files) may import it, so app code never runs on a test database.",
+      severity: "error",
+      from: { pathNot: ["\\.test\\.[cm]?[jt]sx?$", "^app/test-support/"] },
+      to: { path: "^app/test-support/" },
+    },
+    {
       name: "components-import-client-entry-points",
       comment:
         "Components run in the browser, so they import a package's values only through its client.ts entry point. Other entry points may bring in the database or Node built-ins: b7e92f9 fixed a main where a component imported from ~/modules/accounts (index.ts), whose password hashing (node:crypto) broke the Vendor pages' hydration. Type-only imports are erased, so they may use any entry point.",
