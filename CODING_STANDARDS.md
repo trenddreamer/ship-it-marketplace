@@ -99,4 +99,4 @@ The pre-commit hook (`scripts/check-file-tokens.sh`) rejects any staged file ove
 
 ### The pre-commit hook stays under 3 seconds
 
-`scripts/pre-commit.sh` runs only fast checks on staged files: file sizes, Prettier and Oxlint. Typecheck, tests, the boundary lint, or anything else that grows with the codebase runs in `npm run check` and CI, never in the hook.
+`scripts/pre-commit.sh` runs only fast checks on staged files: file sizes, Prettier, Oxlint and the off-design classes (`scripts/check-design-classes.ts`). Typecheck, tests, the boundary lint, or anything else that grows with the codebase runs in `npm run check` and CI, never in the hook.
