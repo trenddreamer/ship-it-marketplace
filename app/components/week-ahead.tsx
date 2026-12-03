@@ -26,7 +26,8 @@ export function WeekAhead({ days }: { days: ShownDay[] }) {
             >
               {day.label}
               {day.isToday && (
-                <span className="rounded-full bg-sunken px-2 py-0.5 font-sans text-xs font-semibold text-ink">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-sunken px-2 py-0.5 font-sans text-xs font-semibold text-ink">
+                  <span aria-hidden="true" className="size-[7px] rounded-full bg-current" />
                   Today
                 </span>
               )}
