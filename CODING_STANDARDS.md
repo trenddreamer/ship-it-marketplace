@@ -114,6 +114,10 @@ A transaction that checks a rule, then saves, runs through `writeTransaction(dat
 
 The pre-commit hook (`scripts/check-file-tokens.sh`) rejects any staged file over about 5,000 tokens (bytes / 4) and explains how to split it. Binaries and the paths in `scripts/token-limit-exempt.txt` are exempt: workflows, migrations, lockfiles, vendored skills and generated files. Reviewers check for ways around it that the hook can't see: a file shrunk by minifying, packing lines together or deleting comments and docs, instead of being split along its responsibilities; a file moved to an exempt path to dodge the limit; or a new line in the exempt list without a human's sign-off. Only files nobody splits by hand belong on that list.
 
+### The verify skill stays true
+
+The verify skill (`.claude/skills/verify/`) is how agents drive the Marketplace in a browser and take a PR's screenshots, and each file in its `features/` is a recipe an agent follows word for word. A change that alters what one of those files describes, such as a label, a step, a seeded value, a page address or a message, updates that file in the same change. A new feature a person can use gets a file of its own, in the same shape, listed in `SKILL.md`. Whether a change touches a recipe, or is a feature of its own, is a judgement call, and no check enforces it: search `features/` for the labels, text and seeded values you changed, and when a recipe's steps change, run it as `SKILL.md` describes. A stale recipe fails the next agent that follows it, who then has to work out the truth from the code.
+
 ### The pre-commit hook stays under 3 seconds
 
 `scripts/pre-commit.sh` runs only fast checks on staged files: file sizes, Prettier, Oxlint and the off-design classes (`scripts/check-design-classes.ts`). Typecheck, tests, the boundary lint, or anything else that grows with the codebase runs in `npm run check` and CI, never in the hook.

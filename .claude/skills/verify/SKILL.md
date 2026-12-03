@@ -128,6 +128,8 @@ What works with `agent-browser` 0.27, and what doesn't:
 - **The same control under every item** (each Subscription's "Switch schedule" and "Cancel Subscription"): `find role button` and `ref` take the first on the page. Use `in_item "<the item's heading>" 'button "Cancel Subscription"'`.
 
 - **Below the fold**: a `click` on an element outside the viewport can report "Done" and do nothing. Keep the 1280x1600 viewport, or `scrollintoview` first, and check the result.
+- **A link that wraps onto two lines**: `click @ref` clicks the centre of its box, which can land on the text around it, so it reports "Done" and goes nowhere. Check `get url` after a click; when a link wraps, `open` its URL instead.
+- **A choice from a list** (the Delivery Address's "Town"): `$B select @$(ref 'combobox "Town"') Howick`.
 - `/sign-in` has a header link and a form button both named "Sign in": click the button, as above.
 - Prices read as DESIGN.md §8 says: `R210`, `R65.50`, no space after R and no decimals when whole. Thousands are grouped with a non-breaking space (`R1 500`), so match on the Product name or on a price under R1 000, never a whole string with a thousands group.
 - Wait for the expected result, not a fixed time: `$B wait --text "<expected text>"` fails after 30 s if it never appears.
