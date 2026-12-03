@@ -41,3 +41,19 @@ export function formatCalendarDate(date: CalendarDate): string {
 function asUtcMidnight(date: CalendarDate): Date {
   return new Date(`${date}T00:00:00Z`);
 }
+
+const shortDate = new Intl.DateTimeFormat("en-ZA", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+/** The date with its weekday, short, as DESIGN.md §8 writes dates: "Thu 3 Dec". */
+export function formatShortCalendarDate(date: CalendarDate): string {
+  const parts = Object.fromEntries(
+    shortDate.formatToParts(asUtcMidnight(date)).map((part) => [part.type, part.value]),
+  );
+  // en-ZA pads the day ("03"), which DESIGN.md doesn't.
+  return `${parts.weekday} ${Number(parts.day)} ${parts.month}`;
+}

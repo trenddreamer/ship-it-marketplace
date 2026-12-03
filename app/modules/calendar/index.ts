@@ -5,6 +5,7 @@
 export {
   addDays,
   formatCalendarDate,
+  formatShortCalendarDate,
   johannesburgDate,
   type CalendarDate,
 } from "./lib/calendar-date";
