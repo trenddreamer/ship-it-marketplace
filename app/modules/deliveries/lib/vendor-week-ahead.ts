@@ -2,7 +2,7 @@ import { and, asc, eq, gte, isNull, lte, or } from "drizzle-orm";
 import { deliveries, products, subscriptions } from "~/db/schema";
 import { addDays, type CalendarDate } from "~/modules/calendar";
 import type { MarketplaceDatabase } from "~/db/database";
-import { dueDateAfter } from "./due-dates";
+import { dueDatesThrough } from "./due-dates";
 
 /** How many days the week ahead covers, today first. */
 const daysAhead = 7;
@@ -54,7 +54,7 @@ export async function listVendorWeekAhead(
     due.set(`${subscriptionId} ${today}`, { productId, dueOn: today });
   }
 
-  const running = await database
+  const projected = await database
     .select({
       id: subscriptions.id,
       productId: products.id,
@@ -73,16 +73,8 @@ export async function listVendorWeekAhead(
       ),
     )
     .all();
-  for (const subscription of running) {
-    const { cancelledOn } = subscription;
-    const until = cancelledOn !== null && cancelledOn < lastDay ? cancelledOn : lastDay;
-    // Stepped from the first due date, as the daily job does, so monthly dates keep their day.
-    const firstDueOn = addDays(subscription.scheduleStartsOn, 1);
-    for (
-      let dueOn = subscription.nextDueOn;
-      dueOn <= until;
-      dueOn = dueDateAfter(subscription.deliverySchedule, firstDueOn, dueOn)
-    ) {
+  for (const subscription of projected) {
+    for (const dueOn of dueDatesThrough(subscription, lastDay).dueDates) {
       if (dueOn < today) continue;
       due.set(`${subscription.id} ${dueOn}`, { productId: subscription.productId, dueOn });
     }
@@ -94,12 +86,13 @@ export async function listVendorWeekAhead(
     .where(eq(products.vendorId, vendorId))
     .orderBy(asc(products.name), asc(products.id))
     .all();
-  const all = [...due.values()];
+  const dueDeliveries = [...due.values()];
   return Array.from({ length: daysAhead }, (_, offset) => {
     const date = addDays(today, offset);
     const counted: ProductDueCount[] = vendorProducts.map((product) => ({
       ...product,
-      count: all.filter((d) => d.dueOn === date && d.productId === product.productId).length,
+      count: dueDeliveries.filter((d) => d.dueOn === date && d.productId === product.productId)
+        .length,
     }));
     return { date, isToday: offset === 0, products: counted.filter((p) => p.count > 0) };
   });

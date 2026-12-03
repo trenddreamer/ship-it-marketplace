@@ -1,6 +1,37 @@
 import type { DeliverySchedule } from "~/db/schema";
 import { addDays, type CalendarDate } from "~/modules/calendar";
 
+/** What sets when a Subscription's Deliveries fall due. */
+export interface DueDateSource {
+  deliverySchedule: DeliverySchedule;
+  scheduleStartsOn: CalendarDate;
+  nextDueOn: CalendarDate;
+  cancelledOn: CalendarDate | null;
+}
+
+/**
+ * The due dates of a Subscription's Deliveries from its next due date through
+ * `through`, none after the day it was cancelled, and the due date after them.
+ * Monthly dates step from the first due date, the day after the Delivery
+ * Schedule starts, so they keep its day of the month.
+ */
+export function dueDatesThrough(
+  subscription: DueDateSource,
+  through: CalendarDate,
+): { dueDates: CalendarDate[]; nextDueOn: CalendarDate } {
+  const { cancelledOn } = subscription;
+  // Stryker disable next-line EqualityOperator: equivalent, on equal dates both branches are the same
+  const lastDay = cancelledOn !== null && cancelledOn < through ? cancelledOn : through;
+  const firstDueOn = addDays(subscription.scheduleStartsOn, 1);
+  const dueDates: CalendarDate[] = [];
+  let dueOn = subscription.nextDueOn;
+  while (dueOn <= lastDay) {
+    dueDates.push(dueOn);
+    dueOn = dueDateAfter(subscription.deliverySchedule, firstDueOn, dueOn);
+  }
+  return { dueDates, nextDueOn: dueOn };
+}
+
 /**
  * The due date of the Delivery after the one due on `dueOn`, on a Delivery
  * Schedule whose first Delivery was due on `firstDueOn`. Weekly and every two
