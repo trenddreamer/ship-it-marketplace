@@ -15,6 +15,7 @@ The first line of defense is [dependency-cruiser](https://github.com/sverweij/de
 - anything other than a test imports from a `tests/` folder (`tests-folder-is-private`);
 - a test file (`*.test.ts` and friends) sits anywhere other than `<module>/tests/` or the journey in `e2e/` (`tests-live-in-tests-folder`);
 - a file in `e2e/` imports from `app/`, other than the demo Accounts (`app/modules/demo/accounts.ts`), which are plain data: the journey drives the app through a browser (`e2e-drives-the-browser`);
+- anything other than a test file imports from `app/test-support/`, the helpers tests share across modules (`test-support-is-for-tests`);
 - a file under `app/components/` imports a value from a module's entry point other than `client.ts` (`components-import-client-entry-points`);
 - there is a dependency cycle (`no-circular`).
 
@@ -62,6 +63,18 @@ The linter checks `import ... from` statements. These reach internals without it
 - Test files live in `<module>/tests/`, nowhere else. Two places are outside `app/` and not modules: the journey in `e2e/`, and the tests of the repo's own checks in `scripts/tests/`, which test a script by running it. The linter enforces this only for files named `*.test.*`. A test named any other way (e.g. `*.spec.ts`) slips past it, so name every test `*.test.ts` or `*.test.tsx`.
 - Don't `vi.mock` (or otherwise stub) another file by a path into a module's subfolder, including the module under test. `vi.mock("../lib/impl")` couples the test to internals and the linter can't see it. Mock only at the module's seams: the things it receives or the modules it imports through their entry points.
 - Don't add an export to an entry point just so a test can reach it. If a test needs it, either it is part of the interface or the test should go through the interface that uses it.
+
+### Who may act is tested through the route
+
+A module's test proves a rule only for the Account it is handed: `stopSelling` refuses another Vendor's Product when it gets the right `vendorId`. Only the route decides which Account that is. So when a route decides who may act (`requireAccount`, `requireActingVendor`, or an id it passes to a module), or applies something to every request (middleware, or an environment flag such as `DEMO_MODE`), a test drives the route with a request and a session, not only the module. It checks both sides: the refusal (the thrown 403, 404 or redirect to `/sign-in`) and that nothing changed.
+
+Use `callRoute` from `app/test-support/routes.ts`. It calls a route's `loader` or `action` with a real `Request`, signed in as a seeded demo Account (by email) or signed out, and `thrownBy` catches what it throws. The test file runs on its own fresh database by swapping it in with one line:
+
+```ts
+vi.mock("~/db/client.server", () => import("~/test-support/client.server"));
+```
+
+The test lives in the `tests/` folder of the module whose rule it checks, e.g. `app/modules/catalogue/tests/stop-route.test.ts`. Before you push, remove the route's check, see the test fail, and put it back. `callRoute` skips the root middleware, so a test of middleware calls the middleware itself the same way.
 
 ### Entry points are small and deliberate
 

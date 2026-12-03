@@ -16,8 +16,10 @@ export default {
   checkers: ["typescript"],
   tsconfigFile: "tsconfig.json",
   // Behaviour lives in modules, so that is what gets mutated. Routes,
-  // components and the db scripts hold no business logic, and no test
-  // exercises them.
+  // components and the db scripts hold no business logic. Some route tests
+  // exist (who may act is tested through the route, with
+  // app/test-support/routes.ts), but mutation testing still covers only
+  // app/modules/**.
   mutate: ["app/modules/**/*.{ts,tsx}", "!app/modules/*/tests/**"],
   // The target is a score between 85% and 90%. Below 85% the run fails.
   thresholds: { high: 90, low: 85, break: 85 },

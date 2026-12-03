@@ -17,7 +17,7 @@ export function vendorCard(page: Page, name: string) {
 }
 
 /**
- * The seeded demo Accounts (app/db/seed.ts). The Admin is the configured
+ * The seeded demo Accounts (app/db/demo-seed.ts). The Admin is the configured
  * first Admin, with the local defaults from app/config.server.ts.
  */
 export const demo = {
