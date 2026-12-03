@@ -61,6 +61,8 @@ What's On's six category colours (music, art, food…) are **not** carried over.
 | `primary` | `#143628` | `#D3E6CC` | The main button, active tab, selected pill |
 | `on-primary` | `#FFFFFF` | `#0F2A1F` | Text on `primary` |
 | `header` *(new)* | `#143628` | `#0F2A1F` | The pine band at the top of a page |
+| `on-header` *(new)* | `#FFFFFF` | `#EEF4EA` | Text and icons on `header`: the wordmark, titles, icon buttons |
+| `on-header-muted` *(new)* | `#D3E6CC` | `#A9BDAF` | Secondary text on `header`, such as the home page's one sentence |
 | `accent` | `#E0A526` | `#E0A526` | The one warm thing: the Subscribe button, unread badge. Honey, §2.3 |
 | `on-accent` | `#0F2A1F` | `#0F2A1F` | Text on `accent` |
 | `accent-ink` *(new)* | `#7A5200` | `#F2C14E` | Accent-coloured text on `surface` or `raised` |
@@ -78,7 +80,7 @@ Why `focus` is not coral: What's On's focus ring is coral, but here coral-family
 
 Rules:
 
-- Text is always `ink` or `muted`. `accent-ink` is the only coloured text, and only for short tags.
+- Text is always `ink` or `muted`. `accent-ink` is the only coloured text, and only for short tags. On the `header` band, text is `on-header` or `on-header-muted` instead (13.2:1 and 10.1:1 light, 13.7:1 and 7.7:1 dark).
 - The page is never pure white (`surface`), cards are (`raised`). In dark mode the page is the darkest thing and cards lift one step.
 - Dark mode is the same palette turned over: pine-black pages, sage ink, and a **filled** primary button in sage. It is not grey, and not black. The grey values ADR-0001's agent picked are replaced by these; `app/modules/theme/tests/` keeps checking contrast.
 - Contrast (WCAG): every text colour on its background must be at least 4.5:1, every control edge and focus ring 3:1. Measured on the values above: `ink` on `surface` 14.7:1 light and 15.9:1 dark; `muted` on `raised` 6.3:1 light and 7.6:1 dark; `on-primary` on `primary` 13.2:1 light and 11.6:1 dark; `on-accent` on `accent` 7.0:1; `accent-ink` on `surface` 6.6:1 light and 10.6:1 dark; `line-strong` on `raised` 4.4:1 light and 3.6:1 dark.
