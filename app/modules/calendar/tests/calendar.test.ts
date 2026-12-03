@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, formatCalendarDate, johannesburgDate } from "../index";
+import { addDays, formatCalendarDate, formatShortCalendarDate, johannesburgDate } from "../index";
 
 describe("johannesburgDate", () => {
   it("is the calendar date in Johannesburg, two hours ahead of UTC", () => {
@@ -33,5 +33,12 @@ describe("formatCalendarDate", () => {
   it("shows the date in South African English", () => {
     expect(formatCalendarDate("2026-11-26")).toBe("26 November 2026");
     expect(formatCalendarDate("2027-01-01")).toBe("1 January 2027");
+  });
+});
+
+describe("formatShortCalendarDate", () => {
+  it("writes the weekday, the day without padding and the short month", () => {
+    expect(formatShortCalendarDate("2026-12-03")).toBe("Thu 3 Dec");
+    expect(formatShortCalendarDate("2027-01-10")).toBe("Sun 10 Jan");
   });
 });

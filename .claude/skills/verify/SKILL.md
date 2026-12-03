@@ -187,6 +187,7 @@ Vendors:
 - [vendor-delivery-schedules.md](./features/vendor-delivery-schedules.md): a Vendor offers a Product on another Delivery Schedule, and stops one.
 - [vendor-stop-selling.md](./features/vendor-stop-selling.md): a Vendor stops selling a Product, which cancels its Subscriptions.
 - [vendor-mark-handed-over.md](./features/vendor-mark-handed-over.md): a Vendor marks a due Delivery handed over.
+- [vendor-week-ahead.md](./features/vendor-week-ahead.md): a Vendor sees how many of each Product are due on each of the next seven days.
 - [vendor-collection-points.md](./features/vendor-collection-points.md): a Vendor adds and removes Collection Points and turns delivery off and on; Customers see how it hands over.
 
 Customers:
