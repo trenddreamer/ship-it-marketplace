@@ -13,7 +13,7 @@ interface ShownDay {
 export function WeekAhead({ days }: { days: ShownDay[] }) {
   return (
     <section aria-labelledby="week-ahead-heading" className="mt-8">
-      <h2 id="week-ahead-heading" className="text-xl font-semibold">
+      <h2 id="week-ahead-heading" className="font-display text-2xl font-bold">
         The week ahead
       </h2>
       <p className="mt-1 text-sm text-muted">How many of each Product are due, day by day.</p>
