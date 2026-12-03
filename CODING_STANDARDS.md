@@ -60,7 +60,7 @@ The linter checks `import ... from` statements. These reach internals without it
 
 ### Tests live in `tests/` and go through the entry points
 
-- Test files live in `<module>/tests/`, nowhere else. Two places are outside `app/` and not modules: the journey in `e2e/`, and the tests of the repo's own checks in `scripts/tests/`, which test a script by running it. The linter enforces this only for files named `*.test.*`. A test named any other way (e.g. `*.spec.ts`) slips past it, so name every test `*.test.ts` or `*.test.tsx`.
+- Test files live in `<module>/tests/`, nowhere else. Two places are outside `app/` and not modules: the journey in `e2e/`, and the tests of the repo's own checks in `scripts/tests/`, which test a script by running it or check that the repo's docs for agents still match the app. The linter enforces this only for files named `*.test.*`. A test named any other way (e.g. `*.spec.ts`) slips past it, so name every test `*.test.ts` or `*.test.tsx`.
 - Don't `vi.mock` (or otherwise stub) another file by a path into a module's subfolder, including the module under test. `vi.mock("../lib/impl")` couples the test to internals and the linter can't see it. Mock only at the module's seams: the things it receives or the modules it imports through their entry points.
 - Don't add an export to an entry point just so a test can reach it. If a test needs it, either it is part of the interface or the test should go through the interface that uses it.
 
@@ -113,6 +113,10 @@ A transaction that checks a rule, then saves, runs through `writeTransaction(dat
 ### Files stay under 5,000 tokens
 
 The pre-commit hook (`scripts/check-file-tokens.sh`) rejects any staged file over about 5,000 tokens (bytes / 4) and explains how to split it. Binaries and the paths in `scripts/token-limit-exempt.txt` are exempt: workflows, migrations, lockfiles, vendored skills and generated files. Reviewers check for ways around it that the hook can't see: a file shrunk by minifying, packing lines together or deleting comments and docs, instead of being split along its responsibilities; a file moved to an exempt path to dodge the limit; or a new line in the exempt list without a human's sign-off. Only files nobody splits by hand belong on that list.
+
+### The verify skill stays true
+
+The verify skill (`.claude/skills/verify/`) is how agents drive the Marketplace in a browser and take a PR's screenshots, and each file in its `features/` is a recipe an agent follows word for word. A change that alters what one of those files describes, such as a label, a step, a seeded value, a page address or a message, updates that file in the same change. A new feature a person can use gets a file of its own, in the same shape, listed in `SKILL.md`. Whether a change touches a recipe, or is a feature of its own, is a judgement call. `scripts/tests/verify-skill.test.ts` catches only the drift a test can see (a feature file missing from `SKILL.md`, a Town the app doesn't offer); for the rest, search `features/` for the labels, text and seeded values you changed, and when a recipe's steps change, run it as `SKILL.md` describes. A stale recipe fails the next agent that follows it, who then has to work out the truth from the code.
 
 ### The pre-commit hook stays under 3 seconds
 
