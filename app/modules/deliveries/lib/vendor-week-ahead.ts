@@ -35,6 +35,7 @@ export async function listVendorWeekAhead(
   vendorId: number,
   today: CalendarDate,
 ): Promise<WeekAheadDay[]> {
+  // Stryker disable next-line ArithmeticOperator: equivalent, the seven days only read their own dates
   const lastDay = addDays(today, daysAhead - 1);
   // One entry per Delivery: a Subscription has at most one per due date, so
   // a Delivery already made and the same one projected count once.
@@ -74,8 +75,8 @@ export async function listVendorWeekAhead(
     )
     .all();
   for (const subscription of projected) {
+    // Dates before today, overdue, are left out below: the seven days only read their own dates.
     for (const dueOn of dueDatesThrough(subscription, lastDay).dueDates) {
-      if (dueOn < today) continue;
       due.set(`${subscription.id} ${dueOn}`, { productId: subscription.productId, dueOn });
     }
   }

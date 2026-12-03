@@ -133,6 +133,24 @@ describe("a Vendor's week ahead", () => {
     ]);
   });
 
+  it("counts every Delivery the daily job has made for today, one per Subscription", async () => {
+    const database = await freshDatabase();
+    const karoo = await addVendor(database, "Karoo Farm");
+    const eggs = await addVendorProduct(database, karoo, "Free-range eggs");
+    const lamb = await addVendorProduct(database, karoo, "Karoo lamb box");
+    const thandi = await addCustomer(database, "thandi@example.test");
+    const sipho = await addCustomer(database, "sipho@example.test");
+    await addSubscription(database, thandi, eggs, "weekly", "2026-12-02");
+    await addSubscription(database, sipho, eggs, "weekly", "2026-12-02");
+    await addSubscription(database, thandi, lamb, "monthly", "2026-12-02");
+    await createDueDeliveries(database, "2026-12-03");
+
+    expect((await weekAhead(database, karoo, "2026-12-03"))["2026-12-03"]).toEqual([
+      "Free-range eggs: 2",
+      "Karoo lamb box: 1",
+    ]);
+  });
+
   it("leaves out Deliveries overdue from before today", async () => {
     const database = await freshDatabase();
     const karoo = await addVendor(database, "Karoo Farm");
