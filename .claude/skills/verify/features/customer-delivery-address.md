@@ -33,7 +33,7 @@ $B wait --text "40 Main Street, Howick West, Howick, 3290"; $B get url
 $B screenshot --full /tmp/evidence/customer-delivery-address.png
 ```
 
-The fields are labelled "Street address", "Suburb", "Town" and "Postal code"; `fillAddress` fills all four and clicks "Save Delivery Address". "Town" is a `<select>` (`combobox "Town"` in a snapshot): its first option, "Choose your Town", can't be picked, and the eleven Towns follow, from Howick to Pietermaritzburg. Pick one with `$B select @<ref> <Town>`; `find label "Town" fill` doesn't choose an option. The link on `/subscriptions` reads "Change your Delivery Address" when an address is saved, "Set your Delivery Address" when none is.
+The fields are labelled "Street address", "Suburb", "Town" and "Postal code"; `fillAddress` fills all four and clicks "Save Delivery Address". "Town" is a `<select>` (`combobox "Town"` in a snapshot): its first option, "Choose your Town", can't be picked, and the Towns follow in the glossary's order (`towns` in `app/db/schema.ts`). Pick one with `$B select @<ref> <Town>`; `find label "Town" fill` doesn't choose an option. The link on `/subscriptions` reads "Change your Delivery Address" when an address is saved, "Set your Delivery Address" when none is.
 
 ## Expected result
 
