@@ -3,6 +3,7 @@ import { priceChanges, products, vendors } from "~/db/schema";
 import { addDays, formatCalendarDate, type CalendarDate } from "~/modules/calendar";
 import { formatPrice } from "~/modules/price";
 import { notifySubscribedCustomers } from "~/modules/subscriptions";
+import { writeTransaction } from "~/modules/write-transaction";
 import type { MarketplaceDatabase } from "~/db/database";
 
 /** How long Customers already subscribed keep the old Price after a change. */
@@ -36,7 +37,7 @@ export async function changePrice(
   change: PriceChange,
   today: CalendarDate,
 ): Promise<ChangePriceResult> {
-  return database.transaction(async (tx): Promise<ChangePriceResult> => {
+  return writeTransaction(database, async (tx): Promise<ChangePriceResult> => {
     const [product] = await tx
       .select({ name: products.name, priceCents: products.priceCents, vendorName: vendors.name })
       .from(products)

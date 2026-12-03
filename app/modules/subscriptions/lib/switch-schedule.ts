@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { productDeliverySchedules, subscriptions, type DeliverySchedule } from "~/db/schema";
 import { addDays, type CalendarDate } from "~/modules/calendar";
 import { catchUpSubscription } from "~/modules/deliveries";
+import { writeTransaction } from "~/modules/write-transaction";
 import type { MarketplaceDatabase } from "~/db/database";
 import { findActiveSubscription } from "./active-subscription";
 
@@ -44,7 +45,7 @@ export async function switchDeliverySchedule(
   if (!offered.some((o) => o.deliverySchedule === deliverySchedule)) {
     return { ok: false, error: "schedule-not-offered" };
   }
-  await database.transaction(async (tx) => {
+  await writeTransaction(database, async (tx) => {
     // Deliveries due up to the switch, under the old schedule, still stand.
     await catchUpSubscription(tx, subscription.id, today);
     await tx

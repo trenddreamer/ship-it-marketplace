@@ -3,6 +3,7 @@ import { priceChanges, subscriptions, type DeliverySchedule } from "~/db/schema"
 import { deliveryAddressStatus, findAccount, findDeliveryAddress } from "~/modules/accounts";
 import { addDays, type CalendarDate } from "~/modules/calendar";
 import { deliveryScheduleLabel } from "~/modules/deliveries/client";
+import { writeTransaction } from "~/modules/write-transaction";
 import type { MarketplaceDatabase } from "~/db/database";
 import { notifyVendor } from "./notify-vendor";
 import { findSubscribableProduct } from "./subscribable-product";
@@ -50,7 +51,7 @@ export async function subscribe(
     return { ok: false, error: "already-subscribed" };
   }
   const customer = await findAccount(database, customerId);
-  await database.transaction(async (tx) => {
+  await writeTransaction(database, async (tx) => {
     // Where subscribing falls in the Price history: after the latest change.
     const [latest] = await tx
       .select({ id: priceChanges.id })

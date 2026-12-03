@@ -1,5 +1,6 @@
 import { accounts, vendors } from "~/db/schema";
 import { notifyAdmins } from "~/modules/notifications";
+import { writeTransaction } from "~/modules/write-transaction";
 import type { MarketplaceDatabase } from "~/db/database";
 import { accountRowByEmail, toAccount, type Account } from "./account";
 import { hashPassword } from "./password";
@@ -37,7 +38,7 @@ export async function signUpVendor(
 ): Promise<SignUpResult> {
   if (await accountRowByEmail(database, input.email)) return { ok: false, error: "email-taken" };
   const passwordHash = await hashPassword(input.password);
-  const row = await database.transaction(async (tx) => {
+  const row = await writeTransaction(database, async (tx) => {
     const vendor = await tx
       .insert(vendors)
       .values({ name: input.businessName, description: input.description })

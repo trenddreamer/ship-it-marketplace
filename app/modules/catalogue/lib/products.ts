@@ -8,6 +8,7 @@ import {
 } from "~/db/schema";
 import type { CalendarDate } from "~/modules/calendar";
 import { formatPrice } from "~/modules/price";
+import { writeTransaction } from "~/modules/write-transaction";
 import type { MarketplaceDatabase } from "~/db/database";
 
 /** A Product to add: it offers at least one Delivery Schedule. */
@@ -45,7 +46,7 @@ export async function addProduct(
   today: CalendarDate,
 ): Promise<CatalogueProduct> {
   const offered = inScheduleOrder(product.deliverySchedules);
-  const id = await database.transaction(async (tx) => {
+  const id = await writeTransaction(database, async (tx) => {
     const row = await tx
       .insert(products)
       .values({

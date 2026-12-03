@@ -1,5 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
+import { writeTransaction } from "~/modules/write-transaction";
 import type { MarketplaceDatabase } from "~/db/database";
 import {
   deliverySchedules,
@@ -42,7 +43,7 @@ export async function offerDeliverySchedule(
   vendorId: number,
   offer: ScheduleOffer,
 ): Promise<OfferScheduleResult> {
-  return database.transaction(async (tx): Promise<OfferScheduleResult> => {
+  return writeTransaction(database, async (tx): Promise<OfferScheduleResult> => {
     const product = await tx
       .select({ id: products.id })
       .from(products)

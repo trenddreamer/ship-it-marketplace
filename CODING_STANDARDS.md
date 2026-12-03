@@ -104,6 +104,10 @@ Anything from outside the app (form data in an action, route params, query strin
 
 A Price is stored, passed around and computed on as whole, non-negative cents (an integer), never as a decimal or float. Validate one with `priceSchema` and show one with `formatPrice`, both from `app/modules/price/`. That gives the format in [DESIGN.md §8](./DESIGN.md#8-tone-of-the-words): `R45`, `R45.50`, `R1 500` (no space after R, no decimals when whole, thousands grouped with a non-breaking space as `en-ZA` does). Never format a Price by hand.
 
+### A write transaction goes through `writeTransaction`, which retries a busy `BEGIN`
+
+A transaction that checks a rule, then saves, runs through `writeTransaction(database, async (tx) => ...)` from `~/modules/write-transaction`, never `database.transaction(...)` directly: `writeTransaction` is the one place that calls it. libSQL already opens it with `BEGIN IMMEDIATE`, so two clashing saves can't both start: the second gets `SQLITE_BUSY` at `BEGIN`, which would reach the user as a 500. `writeTransaction` waits and tries `BEGIN` again (up to 5 times, backing off from 25 ms), so the second save takes its turn, checks the rule and gets the module's usual refusal. Retrying is safe because nothing has run yet. A busy timeout on the client is no substitute: its busy handler blocks Node's event loop, so the transaction holding the lock can't commit while the other waits. Drizzle's `{ behavior: "immediate" }` is no substitute either: over libSQL, Drizzle ignores it. To test a clash, use `freshFileDatabase` from `~/db/fresh-database`: in memory, the second transaction fails with `TRANSACTION_ACTIVE` instead.
+
 ## Files
 
 ### Files stay under 5,000 tokens

@@ -7,6 +7,7 @@ import {
   countActiveSubscriptions,
   type VendorStop,
 } from "~/modules/subscriptions";
+import { writeTransaction } from "~/modules/write-transaction";
 import type { MarketplaceDatabase } from "~/db/database";
 
 export type StopResult = { ok: true; cancelled: number } | { ok: false; error: StopRefusal };
@@ -59,7 +60,7 @@ export async function stopSelling(
   stop: VendorStop,
   today: CalendarDate,
 ): Promise<StopResult> {
-  return database.transaction(async (tx): Promise<StopResult> => {
+  return writeTransaction(database, async (tx): Promise<StopResult> => {
     const resolved = await resolveStop(tx, vendorId, stop);
     if (!resolved.ok) return resolved;
     const { productId, deliverySchedule } = resolved.stop;

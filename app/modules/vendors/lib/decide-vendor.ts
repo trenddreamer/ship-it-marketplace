@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { accounts, vendors } from "~/db/schema";
 import { sendNotification } from "~/modules/notifications";
+import { writeTransaction } from "~/modules/write-transaction";
 import { z } from "zod";
 import type { MarketplaceDatabase } from "~/db/database";
 
@@ -25,7 +26,7 @@ export async function decideVendor(
   database: MarketplaceDatabase,
   { vendorId, decision }: VendorDecision,
 ): Promise<DecideVendorResult> {
-  return database.transaction(async (tx): Promise<DecideVendorResult> => {
+  return writeTransaction(database, async (tx): Promise<DecideVendorResult> => {
     // Only a pending Vendor changes, so two Admins deciding at once can't
     // both succeed: the second finds it no longer pending.
     const decided = await tx
