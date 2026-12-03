@@ -16,7 +16,9 @@ function feature(name: string) {
 
 describe("the verify skill", () => {
   it("lists every feature file in SKILL.md", () => {
-    const listed = [...skillText.matchAll(/\]\(\.\/features\/([^)]+)\)/g)].map((match) => match[1]);
+    const listed = [...skillText.matchAll(/\]\(\.\/features\/([^)]+)\)/g)].map(
+      (match) => match[1] ?? "",
+    );
 
     expect(new Set(listed)).toEqual(new Set(featureFiles));
   });
@@ -24,7 +26,7 @@ describe("the verify skill", () => {
   it("picks only Towns the Delivery Address offers", () => {
     const picked = featureFiles.flatMap((name) =>
       [...feature(name).matchAll(/select @\$\(ref 'combobox "Town"'\) ([^`\n]+)/g)].map((match) =>
-        match[1].trim(),
+        (match[1] ?? "").trim(),
       ),
     );
 
