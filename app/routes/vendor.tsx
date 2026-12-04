@@ -64,7 +64,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const byProduct = await listVendorSubscriptions(db, account.vendorId);
   const due = await listVendorDueDeliveries(db, account.vendorId);
   const charges = await listVendorCharges(db, account.vendorId);
-  const week = await listVendorWeekAhead(db, account.vendorId, today());
+  const weekAhead = await listVendorWeekAhead(db, account.vendorId, today());
   return {
     vendor,
     collectionPoints: await listCollectionPoints(db, account.vendorId),
@@ -79,7 +79,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       ...delivery,
       dueOn: formatCalendarDate(delivery.dueOn),
     })),
-    weekAhead: week.map((day) => ({ ...day, label: formatShortCalendarDate(day.date) })),
+    weekAhead: weekAhead.map((day) => ({ ...day, label: formatShortCalendarDate(day.date) })),
     products: await listVendorProducts(db, account.vendorId),
     subscriptions: Object.fromEntries(
       byProduct.map((product) => [
