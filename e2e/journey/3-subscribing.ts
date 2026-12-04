@@ -91,7 +91,8 @@ export function subscribingSteps() {
     );
 
     await page.goto("/vendor");
-    const chai = page.getByRole("listitem").filter({ hasText: "Rooibos chai (100 g)" });
+    const products = page.getByRole("region", { name: "Your Products" });
+    const chai = products.getByRole("listitem").filter({ hasText: "Rooibos chai (100 g)" });
     await expect(chai).toContainText("1 active Subscription");
     await expect(chai).toContainText(newCustomer.email);
   });
