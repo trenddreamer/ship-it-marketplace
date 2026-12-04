@@ -63,7 +63,7 @@ Launching is the Owner's decision. The Team builds none of this until the Owner 
 - real payments;
 - Notifications that reach people outside the Marketplace, by email or WhatsApp;
 - a privacy notice and terms (POPIA);
-- a name and a domain (until then, it's "the Marketplace");
+- a launch name and a domain. Until then, the header's wordmark reads Midlands Marketplace, as the Owner chose in `DESIGN.md`, and everything else calls it "the Marketplace";
 - a few real Vendors signed up.
 
 Until then, the Marketplace runs as a demo, with seeded data, marked as a demo, at <https://ship-it-marketplace.vercel.app>.
