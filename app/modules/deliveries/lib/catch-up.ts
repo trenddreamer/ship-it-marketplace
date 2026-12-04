@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 import { deliveries, subscriptions } from "~/db/schema";
-import { addDays, type CalendarDate } from "~/modules/calendar";
+import type { CalendarDate } from "~/modules/calendar";
 import type { DatabaseOrTransaction } from "~/modules/notifications";
-import { dueDateAfter } from "./due-dates";
+import { dueDatesThrough } from "./due-dates";
 import { recordedPriceCents } from "./recorded-price";
 
 /**
@@ -23,12 +23,8 @@ export async function catchUpSubscription(
     .where(eq(subscriptions.id, subscriptionId))
     .all();
   if (!subscription) return;
-  const { cancelledOn } = subscription;
-  // Stryker disable next-line EqualityOperator: equivalent, on equal dates both branches are the same
-  const lastDay = cancelledOn !== null && cancelledOn < today ? cancelledOn : today;
-  const firstDueOn = addDays(subscription.scheduleStartsOn, 1);
-  let dueOn = subscription.nextDueOn;
-  while (dueOn <= lastDay) {
+  const { dueDates, nextDueOn } = dueDatesThrough(subscription, today);
+  for (const dueOn of dueDates) {
     await database
       .insert(deliveries)
       .values({
@@ -38,11 +34,10 @@ export async function catchUpSubscription(
       })
       .onConflictDoNothing()
       .run();
-    dueOn = dueDateAfter(subscription.deliverySchedule, firstDueOn, dueOn);
   }
   await database
     .update(subscriptions)
-    .set({ nextDueOn: dueOn })
+    .set({ nextDueOn })
     .where(eq(subscriptions.id, subscriptionId))
     .run();
 }

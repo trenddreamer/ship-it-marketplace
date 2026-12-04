@@ -7,12 +7,14 @@ import { ProductSubscriptions } from "~/components/product-subscriptions";
 import { OfferScheduleForm } from "~/components/offer-schedule-form";
 import { StopLinks } from "~/components/stop-links";
 import { VendorHandover, type HandoverFeedback } from "~/components/vendor-handover";
+import { WeekAhead } from "~/components/week-ahead";
 import { db } from "~/db/client.server";
-import { formatCalendarDate } from "~/modules/calendar";
+import { formatCalendarDate, formatShortCalendarDate } from "~/modules/calendar";
 import { listVendorProducts } from "~/modules/catalogue";
 import { listVendorCharges } from "~/modules/charges";
 import {
   listVendorDueDeliveries,
+  listVendorWeekAhead,
   markHandedOver,
   markHandedOverSchema,
   type MarkHandedOverRefusal,
@@ -55,12 +57,14 @@ export async function loader({ request }: Route.LoaderArgs) {
       collectionPoints: [],
       subscriptions: {},
       dueDeliveries: [],
+      weekAhead: [],
       charges: [],
     };
   }
   const byProduct = await listVendorSubscriptions(db, account.vendorId);
   const due = await listVendorDueDeliveries(db, account.vendorId);
   const charges = await listVendorCharges(db, account.vendorId);
+  const weekAhead = await listVendorWeekAhead(db, account.vendorId, today());
   return {
     vendor,
     collectionPoints: await listCollectionPoints(db, account.vendorId),
@@ -75,6 +79,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       ...delivery,
       dueOn: formatCalendarDate(delivery.dueOn),
     })),
+    weekAhead: weekAhead.map((day) => ({ ...day, label: formatShortCalendarDate(day.date) })),
     products: await listVendorProducts(db, account.vendorId),
     subscriptions: Object.fromEntries(
       byProduct.map((product) => [
@@ -131,7 +136,8 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function VendorPage({ loaderData, actionData }: Route.ComponentProps) {
-  const { vendor, products, collectionPoints, subscriptions, dueDeliveries, charges } = loaderData;
+  const { vendor, products, collectionPoints, subscriptions, dueDeliveries, weekAhead, charges } =
+    loaderData;
   if (!products) {
     return (
       <main className="mx-auto max-w-3xl p-8">
@@ -196,6 +202,8 @@ export default function VendorPage({ loaderData, actionData }: Route.ComponentPr
         collectionPoints={collectionPoints}
         feedback={actionData && "handover" in actionData ? actionData.handover : undefined}
       />
+
+      <WeekAhead days={weekAhead} />
 
       <DueDeliveries
         deliveries={dueDeliveries}

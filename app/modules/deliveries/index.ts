@@ -9,6 +9,11 @@ export { catchUpSubscription } from "./lib/catch-up";
 export { recordedPriceCents, type PricedSubscription } from "./lib/recorded-price";
 export { listVendorDueDeliveries, type DueDelivery } from "./lib/vendor-due-deliveries";
 export {
+  listVendorWeekAhead,
+  type ProductDueCount,
+  type WeekAheadDay,
+} from "./lib/vendor-week-ahead";
+export {
   markHandedOver,
   type MarkHandedOverRefusal,
   type MarkHandedOverResult,
