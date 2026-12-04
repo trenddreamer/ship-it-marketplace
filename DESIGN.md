@@ -36,8 +36,8 @@ These are What's On's tokens (`tailwind.config.ts` in `midlands-whats-on`). The 
 | --- | --- | --- |
 | `pine-950` | `#0F2A1F` | Ink (text), and the dark-mode header band |
 | `pine-900` | `#143628` | Header band, primary button (light) |
-| `pine-700` | `#1F4D3A` | Hills in the header, Free-style badges |
-| `pine-500` | `#3E7A5C` | Far hills, illustration only |
+| `pine-700` | `#1F4D3A` | Near hills (`hill`, light), Free-style badges |
+| `pine-500` | `#3E7A5C` | Far hills (`hill-far`), illustration only |
 | `sage-100` | `#EAF3E6` | Sunken areas, chips |
 | `sage-200` | `#D3E6CC` | Lines, card edges, primary button (dark) |
 | `sage-400` | `#9CC48D` | Decoration only (never text) |
@@ -63,6 +63,8 @@ What's On's six category colours (music, art, food…) are **not** carried over.
 | `header` *(new)* | `#143628` | `#0F2A1F` | The pine band at the top of a page |
 | `on-header` *(new)* | `#FFFFFF` | `#EEF4EA` | Text and icons on `header`: the wordmark, titles, icon buttons |
 | `on-header-muted` *(new)* | `#D3E6CC` | `#A9BDAF` | Secondary text on `header`, such as the home page's one sentence |
+| `hill` *(new)* | `#1F4D3A` | `#2A5A43` | The near hill in the hills shape (header band, no-photo panel, empty states). Decoration only, never text |
+| `hill-far` *(new)* | `#3E7A5C` | `#3E7A5C` | The far hill, behind `hill`, drawn at 55%. Decoration only, never text |
 | `accent` | `#E0A526` | `#E0A526` | The one warm thing: the Subscribe button, unread badge. Honey, §2.3 |
 | `on-accent` | `#0F2A1F` | `#0F2A1F` | Text on `accent` |
 | `accent-ink` *(new)* | `#7A5200` | `#F2C14E` | Accent-coloured text on `surface` or `raised` |
@@ -84,6 +86,7 @@ Rules:
 - The page is never pure white (`surface`), cards are (`raised`). In dark mode the page is the darkest thing and cards lift one step.
 - Dark mode is the same palette turned over: pine-black pages, sage ink, and a **filled** primary button in sage. It is not grey, and not black. The grey values ADR-0001's agent picked are replaced by these; `app/modules/theme/tests/` keeps checking contrast.
 - Contrast (WCAG): every text colour on its background must be at least 4.5:1, every control edge and focus ring 3:1. Measured on the values above: `ink` on `surface` 14.7:1 light and 15.9:1 dark; `muted` on `raised` 6.3:1 light and 7.6:1 dark; `on-primary` on `primary` 13.2:1 light and 11.6:1 dark; `on-accent` on `accent` 7.0:1; `accent-ink` on `surface` 6.6:1 light and 10.6:1 dark; `line-strong` on `raised` 4.4:1 light and 3.6:1 dark.
+- `hill` and `hill-far` are decoration, so they have no contrast minimum. In dark mode `hill` is lighter than `pine-700`, because `pine-700` would barely show on the dark `header` and `sunken` (`#0F2A1F`).
 
 ### 2.3 The accent: Honey
 
@@ -150,7 +153,7 @@ Nothing under 12px. No italics for emphasis and no all-caps. Titles are sentence
 - **Credit** the photographer in a 12px `muted` caption under the photo when it isn't the Vendor's own ("Photo: the Vendor").
 - **Alt text** says what's in the photo, not "photo of". Photos the Vendor adds without alt text get "{Vendor name}, {Town}".
 - **No photo yet (the fallback):** a `sunken` panel at the same ratio and radius, the Vendor's initial in Display 800 at 56px in `primary` colour, and What's On's two-layer hills at the bottom edge. It must look deliberate, never broken. Until Vendors can add photos (DIRECTION priority 6), this is what every card shows.
-- **Header hills.** The pine header band carries What's On's two-layer hill shape (`pine-700` at full strength and `pine-500` at 55%, 22–24px high). It's the shared signature of both products; keep it on the home page and Vendor lists.
+- **Header hills.** The pine header band carries What's On's two-layer hill shape (`hill` at full strength in front, `hill-far` at 55% behind, 22–24px high). It's the shared signature of both products; keep it on the home page and Vendor lists. The same two layers sit at the bottom edge of the no-photo panel and of empty states. Hills are decoration: `aria-hidden`, never behind text, and drawn only in `hill` and `hill-far`.
 - Mockup photos in `docs/design/` are AI-generated placeholders to show the feel only. They must never ship.
 
 ## 6. Layout and navigation
